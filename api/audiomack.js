@@ -90,38 +90,71 @@ module.exports = async function handler(req, res) {
           artist: item.artist,
           album: item.album,
           duration: Number(item.duration) || 0,
-          artwork: item.image || item.image_base || null
+          artwork: item.image || item.image_base || null,
+          audiomackPath: item.uploader?.url_slug && item.url_slug
+            ? item.uploader.url_slug + '/song/' + item.url_slug
+            : null
         }))
       });
     }
 
     if (action === 'stream') {
       const id = String(req.query.id || '').trim();
-      if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'ID de faixa inválido.' });
-      let data;
-      let lastError;
-      // Algumas faixas só entregam URL assinada em qualidade padrão.
-      for (const hq of ['true', 'false']) {
+      const trackPath = String(req.query.path || '').trim();
+      if (!/^\d+$/.test(id) && !/^[a-z0-9-]+\/song\/[a-z0-9-]+$/i.test(trackPath)) {
+        return res.status(400).json({ error: 'Identificação da faixa inválida.' });
+      }
+
+      const browserHeaders = {
+        'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        accept: 'application/json, text/plain, */*',
+        'accept-language': 'pt-BR,pt;q=0.9,en;q=0.8',
+        origin: 'https://audiomack.com',
+        referer: trackPath ? 'https://audiomack.com/' + trackPath : 'https://audiomack.com/'
+      };
+
+      // O endpoint legado resolve pela URL pública da faixa e evita depender
+      // do section genérico "/search", que pode provocar HTTP 403.
+      if (trackPath) {
         try {
-          data = await audiomackGet('/music/play/' + encodeURIComponent(id), {
-            environment: 'desktop-web',
-            hq,
-            section: '/search'
-          }, {
-            origin: 'https://audiomack.com',
-            referer: 'https://audiomack.com/'
-          });
-          if (data.signedUrl) break;
+          const legacyPath = trackPath.replace('/song/', '/');
+          const legacyUrl = new URL(
+            'https://www.audiomack.com/api/music/url/song/' + legacyPath
+          );
+          legacyUrl.searchParams.set('extended', '1');
+          legacyUrl.searchParams.set('_', String(Date.now()));
+          const legacyResponse = await fetch(legacyUrl, { headers: browserHeaders });
+          const legacyData = await legacyResponse.json().catch(() => ({}));
+          const stream = legacyData.url || legacyData.streaming_url;
+          if (legacyResponse.ok && typeof stream === 'string' && /^https:\/\//i.test(stream)) {
+            return res.status(200).json({ url: stream });
+          }
+          console.warn('Audiomack legacy resolver did not return a stream:', legacyResponse.status);
         } catch (error) {
-          lastError = error;
-          if (error.status && ![403, 404, 429, 500, 502, 503, 504].includes(error.status)) throw error;
+          console.warn('Audiomack legacy resolver failed:', error.message);
         }
       }
-      if (!data || !data.signedUrl) {
+
+      if (/^\d+$/.test(id)) {
+        let lastError;
+        for (const hq of ['true', 'false']) {
+          try {
+            const section = trackPath ? '/' + trackPath : '/search';
+            const data = await audiomackGet('/music/play/' + encodeURIComponent(id), {
+              environment: 'desktop-web',
+              hq,
+              section
+            }, browserHeaders);
+            if (data.signedUrl) return res.status(200).json({ url: data.signedUrl });
+            lastError = new Error('Audiomack não retornou uma URL assinada.');
+          } catch (error) {
+            lastError = error;
+            if (error.status && ![403, 404, 429, 500, 502, 503, 504].includes(error.status)) throw error;
+          }
+        }
         if (lastError) throw lastError;
-        return res.status(404).json({ error: 'Audiomack não disponibilizou um stream para esta faixa.' });
       }
-      return res.status(200).json({ url: data.signedUrl });
+      return res.status(404).json({ error: 'O Audiomack não disponibilizou o áudio desta faixa.' });
     }
 
     return res.status(400).json({ error: 'Ação inválida.' });
