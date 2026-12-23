@@ -101,6 +101,24 @@ module.exports = async function handler(req, res) {
   // usa o par público distribuído no plugin de referência.
 
   try {
+    const sendStream = async stream => {
+      if (req.query.probe === '1') {
+        const check = await fetch(stream, {
+          headers: { Range: 'bytes=0-1', 'user-agent': 'Mozilla/5.0' }
+        });
+        return res.status(200).json({
+          url: stream,
+          probe: {
+            status: check.status,
+            contentType: check.headers.get('content-type'),
+            allowOrigin: check.headers.get('access-control-allow-origin'),
+            contentRange: check.headers.get('content-range'),
+            acceptRanges: check.headers.get('accept-ranges')
+          }
+        });
+      }
+      return await sendStream(stream);
+    };
     const action = String(req.query.action || 'search');
     if (action === 'search') {
       const q = String(req.query.q || '').trim();
