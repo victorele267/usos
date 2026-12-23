@@ -1,0 +1,115 @@
+const crypto = require('node:crypto');
+
+const API_BASE = 'https://api.audiomack.com/v1';
+
+function encode(value) {
+  return encodeURIComponent(String(value))
+    .replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
+function makeOAuthParams(extra = {}) {
+  return {
+    ...extra,
+    oauth_consumer_key: process.env.AUDIOMACK_CONSUMER_KEY,
+    oauth_nonce: crypto.randomBytes(18).toString('hex'),
+    oauth_signature_method: 'HMAC-SHA1',
+    oauth_timestamp: String(Math.floor(Date.now() / 1000)),
+    oauth_version: '1.0'
+  };
+}
+
+function sign(method, path, params) {
+  const baseUrl = API_BASE + path;
+  const normalized = Object.keys(params).sort().flatMap(key => {
+    const values = Array.isArray(params[key]) ? params[key] : [params[key]];
+    return values.map(value => encode(key) + '=' + encode(value)).sort();
+  }).join('&');
+  const base = [
+    method.toUpperCase(),
+    encode(baseUrl),
+    encode(normalized)
+  ].join('&');
+  const key = encode(process.env.AUDIOMACK_CONSUMER_SECRET) + '&';
+  return crypto.createHmac('sha1', key).update(base).digest('base64');
+}
+
+async function audiomackGet(path, params, extraHeaders = {}) {
+  const oauth = makeOAuthParams(params);
+  const signature = sign('GET', path, oauth);
+  const url = new URL(API_BASE + path);
+  Object.entries({ ...oauth, oauth_signature: signature }).forEach(([k, v]) => {
+    url.searchParams.set(k, String(v));
+  });
+  const response = await fetch(url, {
+    headers: {
+      'user-agent': 'VortexMusic/1.0',
+      accept: 'application/json',
+      ...extraHeaders
+    }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error('Audiomack respondeu HTTP ' + response.status);
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Método não permitido.' });
+
+  const key = process.env.AUDIOMACK_CONSUMER_KEY;
+  const secret = process.env.AUDIOMACK_CONSUMER_SECRET;
+  if (!key || !secret) {
+    return res.status(503).json({
+      error: 'Audiomack ainda não está autenticado. Configure AUDIOMACK_CONSUMER_KEY e AUDIOMACK_CONSUMER_SECRET nas variáveis privadas da Vercel.'
+    });
+  }
+
+  try {
+    const action = String(req.query.action || 'search');
+    if (action === 'search') {
+      const q = String(req.query.q || '').trim();
+      if (!q) return res.status(200).json({ results: [] });
+      const data = await audiomackGet('/search', {
+        limit: '20',
+        page: '1',
+        q,
+        show: 'songs',
+        sort: 'popular'
+      });
+      const results = Array.isArray(data.results) ? data.results : [];
+      return res.status(200).json({
+        results: results.map(item => ({
+          id: item.id,
+          title: item.title,
+          artist: item.artist,
+          album: item.album,
+          duration: Number(item.duration) || 0,
+          artwork: item.image || item.image_base || null
+        }))
+      });
+    }
+
+    if (action === 'stream') {
+      const id = String(req.query.id || '').trim();
+      if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'ID de faixa inválido.' });
+      const data = await audiomackGet('/music/play/' + encodeURIComponent(id), {
+        environment: 'desktop-web',
+        hq: 'true',
+        section: '/search'
+      }, { origin: 'https://audiomack.com' });
+      if (!data.signedUrl) return res.status(404).json({ error: 'Audiomack não forneceu uma URL de reprodução para esta faixa.' });
+      return res.status(200).json({ url: data.signedUrl });
+    }
+
+    return res.status(400).json({ error: 'Ação inválida.' });
+  } catch (error) {
+    console.error('Audiomack API error:', error.message);
+    return res.status(error.status || 502).json({ error: 'Falha ao consultar o Audiomack. ' + error.message });
+  }
+};
