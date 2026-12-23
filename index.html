@@ -53,7 +53,26 @@ h1 span{color:var(--green)}
 .sound-bars i:nth-child(1){height:12px;animation-delay:-.3s}.sound-bars i:nth-child(2){height:25px;animation-delay:-.8s}.sound-bars i:nth-child(3){height:17px;animation-delay:-.5s}.sound-bars i:nth-child(4){height:30px;animation-delay:-.1s}.sound-bars i:nth-child(5){height:14px;animation-delay:-.6s}
 @keyframes equalize{from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(1);opacity:1}}
 .section{padding:75px 0}
-.section.dark{background:#0d100e;border-top:1px solid #ffffff0e;border-bottom:1px solid #ffffff0e}
+.section.dark{background:#090b0a;color:#f5f7f5;border-top:1px solid #ffffff0e;border-bottom:1px solid #ffffff0e}
+.section.light{background:linear-gradient(145deg,#f5f7f5,#e8ece9);color:#101510;border-top:1px solid #dce2dd;border-bottom:1px solid #dce2dd}
+.section.light .kicker{color:#168a3e}.section.light .section-head p{color:#59635c}
+.section.light .player-info,.section.light .player-frame{background:linear-gradient(145deg,#fff,#e9eeea);border-color:#cdd6cf;box-shadow:0 22px 55px #17251a18}
+.section.light .player-info h3{color:#111a13}.section.light .player-info p{color:#59635c}
+.section.light .input-label{color:#27342a}.section.light select,.section.light input{background:#fff;color:#152017;border-color:#c6d0c8}
+.section.light .frame-top{color:#68736b}.section.light .frame-top strong{color:#172018}.section.light .embed-caption{color:#68736b}
+.section.light .how-card{background:#fff;color:#111;border-color:#d4ddd6;box-shadow:0 15px 35px #17251a10}
+.section.light .how-card p{color:#59635c}.section.light details{background:#fff;border-color:#d3dbd5}.section.light summary{color:#172018}.section.light details p{color:#59635c}
+.section.light .notice{background:#e4f8e9;border-color:#b9e5c5;color:#35543d}.section.light .notice strong{color:#123d20}
+.section.light .spotify-badge{color:#17602e}.section.light .input-row button{background:#15883c;color:#fff}
+.section.light .embed-wrap{background:#121212}
+#cursorGlow{position:fixed;left:0;top:0;width:390px;height:390px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,#1ed76020 0%,#1ed7600c 28%,transparent 68%);filter:blur(12px);transition:opacity .25s}
+body.cursor-active #cursorGlow{opacity:1}
+.how-card,.player-info,.player-frame{transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.how-card:hover,.player-info:hover,.player-frame:hover{transform:perspective(900px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-3px);box-shadow:0 22px 50px #0002}
+.section.light .how-card:hover,.section.light .player-info:hover,.section.light .player-frame:hover{box-shadow:0 24px 50px #17251a24}
+#searchSpotify{display:flex;gap:9px;margin-top:15px}#searchSpotify input{min-width:0}
+#searchSpotify button{flex:0 0 auto;border:0;border-radius:11px;background:#1ed760;color:#071009;font-weight:850;font-size:12px;padding:0 16px;cursor:pointer}
+.search-note{font-size:11px!important;color:#829087!important;margin-top:8px!important}.section.light .search-note{color:#68736b!important}
 .section-head{max-width:680px;margin-bottom:30px}
 .kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--green);font-weight:850}
 h2{font-size:clamp(30px,4vw,45px);line-height:1.1;letter-spacing:-.05em;margin:11px 0}
@@ -107,6 +126,7 @@ footer{padding:22px 0;color:#758078;font-size:11px}
 </style>
 </head>
 <body>
+<div id="cursorGlow" aria-hidden="true"></div>
 <header><div class="wrap nav">
 <a class="brand" href="#inicio" aria-label="Victor Music, início"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.51-.6 11.66 1.34.35.22.46.68.25 1.03Zm1.37-3.05a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.57-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6.44.27.58.85.31 1.29Zm.12-3.18c-3.87-2.3-10.26-2.52-13.96-1.4a1.13 1.13 0 1 1-.65-2.17c4.25-1.29 11.31-1.04 15.77 1.61a1.13 1.13 0 0 1-1.16 1.96Z"/></svg></span><span>VICTOR <span>MUSIC</span></span></a>
 <nav class="links" id="links"><a href="#player">Player</a><a href="#como-usar">Como usar</a><a href="#duvidas">Dúvidas</a><a href="#creditos">Créditos</a></nav>
@@ -118,27 +138,27 @@ footer{padding:22px 0;color:#758078;font-size:11px}
 <div class="hero-copy"><div class="eyebrow"><i></i> Seu espaço de música</div><h1>Deixe a música <span>falar.</span></h1><p>Encontre sua próxima faixa favorita. Escolha uma música ou playlist e escute diretamente pelo player oficial do Spotify.</p><div class="hero-actions"><a class="button" href="#player">Ouvir agora <span>↘</span></a><a class="button secondary" href="#como-usar">Como funciona</a></div><div class="hero-note">Uma experiência simples, conectada ao Spotify.</div></div>
 <div class="art-stage" id="artStage"><div class="art-glow"></div><div class="album-card" id="albumCard"><div class="album-inner"><div class="album-label">VICTOR MUSIC · SELECTED SOUND</div><div class="disc"></div><div><div class="album-title">FEEL<br>THE BEAT.</div><div class="album-sub">Music is everything</div></div></div><div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>
 </div></section>
-<section class="section dark" id="player"><div class="wrap"><div class="section-head"><div class="kicker">Spotify player</div><h2>Sua próxima música começa aqui.</h2><p>Selecione uma sugestão ou cole um link público do Spotify para carregar uma faixa, playlist ou álbum.</p></div>
+<section class="section light" id="player"><div class="wrap"><div class="section-head"><div class="kicker">Spotify player</div><h2>Sua próxima música começa aqui.</h2><p>Selecione uma sugestão ou cole um link público do Spotify para carregar uma faixa, playlist ou álbum.</p></div>
 <div class="player-layout">
 <div class="player-info"><div><div class="spotify-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.51-.6 11.66 1.34.35.22.46.68.25 1.03Zm1.37-3.05a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.57-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6.44.27.58.85.31 1.29Zm.12-3.18c-3.87-2.3-10.26-2.52-13.96-1.4a1.13 1.13 0 1 1-.65-2.17c4.25-1.29 11.31-1.04 15.77 1.61a1.13 1.13 0 0 1-1.16 1.96Z"/></svg> POWERED BY SPOTIFY</div><h3>Escolha o que quer ouvir.</h3><p>O player oficial abre aqui mesmo. A reprodução, a disponibilidade e os controles são fornecidos pelo Spotify.</p>
 <label class="input-label" for="preset">Sugestões para começar</label><select id="preset"><option value="track/0VjIjW4GlUZAMYd2vXMi3b">The Weeknd — Blinding Lights</option><option value="track/7MXVkk9YMctZqd1Srtv4MB">The Weeknd — Starboy</option><option value="track/5QO79kh1waicV47BqGRL3g">The Weeknd — Save Your Tears</option><option value="playlist/37i9dQZF1DXcBWIGoYBM5M">Today's Top Hits — Playlist</option></select>
-<label class="input-label" for="spotifyLink">Ou cole um link do Spotify</label><div class="input-row"><input id="spotifyLink" type="url" inputmode="url" placeholder="https://open.spotify.com/playlist/..."><button id="loadLink" type="button">Carregar</button></div><p class="helper" id="playerMessage" aria-live="polite">Aceita links de faixas, playlists e álbuns públicos do Spotify.</p></div></div>
+<label class="input-label" for="musicSearch">Buscar qualquer música no Spotify</label><div id="searchSpotify"><input id="musicSearch" type="search" placeholder="Nome da música, artista ou álbum..." autocomplete="off"><button id="searchButton" type="button">Buscar ↗</button></div><p class="search-note">A busca abre os resultados completos no Spotify. Escolha uma faixa e use Compartilhar → Copiar link para carregar no player abaixo.</p><label class="input-label" for="spotifyLink">Ou cole um link do Spotify</label><div class="input-row"><input id="spotifyLink" type="url" inputmode="url" placeholder="https://open.spotify.com/playlist/..."><button id="loadLink" type="button">Carregar</button></div><p class="helper" id="playerMessage" aria-live="polite">Aceita links de faixas, playlists e álbuns públicos do Spotify.</p></div></div>
 <div class="player-frame"><div class="frame-top"><strong id="embedTitle">Tocando no Spotify</strong><span>PLAYER OFICIAL</span></div><div class="embed-wrap" id="embedWrap"><iframe id="spotifyEmbed" title="Player oficial do Spotify" src="https://open.spotify.com/embed/track/0VjIjW4GlUZAMYd2vXMi3b?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="embed-caption">Se o player não carregar, abra o link no Spotify ou verifique as configurações de cookies do navegador.</div></div>
 </div>
 </div></section>
-<section class="section" id="como-usar"><div class="wrap"><div class="section-head"><div class="kicker">Guia rápido</div><h2>Como usar o player</h2><p>Você não precisa criar uma conta neste site. A conexão acontece pelo próprio player incorporado do Spotify.</p></div><div class="how-grid">
+<section class="section dark" id="como-usar"><div class="wrap"><div class="section-head"><div class="kicker">Guia rápido</div><h2>Como usar o player</h2><p>Você não precisa criar uma conta neste site. A conexão acontece pelo próprio player incorporado do Spotify.</p></div><div class="how-grid">
 <article class="how-card"><div class="how-num">01</div><h3>Escolha uma sugestão</h3><p>Abra o seletor de sugestões e escolha uma faixa ou playlist para carregar no player.</p></article>
 <article class="how-card"><div class="how-num">02</div><h3>Use seu próprio link</h3><p>No Spotify, abra uma faixa, playlist ou álbum, toque em Compartilhar e copie o link. Cole no campo e pressione Carregar.</p></article>
 <article class="how-card"><div class="how-num">03</div><h3>Reproduza no Spotify</h3><p>Use os controles dentro do player. Dependendo do dispositivo, conta e conteúdo, o Spotify pode solicitar login ou abrir o aplicativo.</p></article>
 </div><div class="notice"><strong>Importante:</strong> este site usa o Spotify Embed oficial. Não solicita sua senha, não acessa sua conta e não controla diretamente a reprodução. A disponibilidade de faixas, prévias e controles depende do Spotify, da região e do tipo de conta.</div></div></section>
-<section class="section dark" id="duvidas"><div class="wrap"><div class="section-head"><div class="kicker">Perguntas frequentes</div><h2>Dúvidas rápidas</h2></div><div class="faq">
+<section class="section light" id="duvidas"><div class="wrap"><div class="section-head"><div class="kicker">Perguntas frequentes</div><h2>Dúvidas rápidas</h2></div><div class="faq">
 <details><summary>Preciso conectar minha conta Spotify?</summary><p>Não para abrir esta página ou carregar o player. Para algumas funções de reprodução, o próprio Spotify pode pedir que você entre na sua conta.</p></details>
 <details><summary>Preciso ter Spotify Premium?</summary><p>O embed pode ser exibido sem Premium, mas os recursos de reprodução e controle podem variar conforme a conta, o dispositivo e as regras atuais do Spotify.</p></details>
 <details><summary>Posso colocar minha própria playlist?</summary><p>Sim. Copie o link de compartilhamento de uma playlist pública no Spotify e cole no campo acima. Playlists privadas podem não funcionar para visitantes.</p></details>
 <details><summary>Por que uma música não toca?</summary><p>Alguns conteúdos podem não estar disponíveis para reprodução incorporada, na sua região ou para o tipo de conta utilizado. Tente abrir o conteúdo diretamente no Spotify.</p></details>
 </div></div></section>
 </main>
-<section class="credits" id="creditos"><div class="wrap credit-row"><span><strong>VICTOR MUSIC</strong> · Música em um só lugar.</span><span>Criado por <strong>Victor</strong>.</span></div></section>
+<section class="credits section light" id="creditos"><div class="wrap credit-row"><span><strong>VICTOR MUSIC</strong> · Música em um só lugar.</span><span>Criado por <strong>Victor</strong>.</span></div></section>
 <footer><div class="wrap footer-row"><span>Spotify é uma marca da Spotify AB.</span><span>Este projeto independente não é afiliado nem endossado pelo Spotify.</span></div></footer>
 <script>
 const menu=document.getElementById('menu');
@@ -146,6 +166,10 @@ const links=document.getElementById('links');
 menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'✕':'☰'});
 links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));
 
+const searchInput=document.getElementById('musicSearch');
+function searchSpotify(){const query=searchInput.value.trim();if(!query){searchInput.focus();return}window.open('https://open.spotify.com/search/'+encodeURIComponent(query),'_blank','noopener,noreferrer')}
+document.getElementById('searchButton').addEventListener('click',searchSpotify);
+searchInput.addEventListener('keydown',event=>{if(event.key==='Enter')searchSpotify()});
 const preset=document.getElementById('preset');
 const spotifyLink=document.getElementById('spotifyLink');
 const embed=document.getElementById('spotifyEmbed');
@@ -184,6 +208,14 @@ document.getElementById('loadLink').addEventListener('click',()=>{
 });
 spotifyLink.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('loadLink').click()});
 
+const cursorGlow=document.getElementById('cursorGlow');
+const finePointer=window.matchMedia('(pointer:fine)').matches;
+if(finePointer&&!reducedMotion.matches){
+ let glowX=0,glowY=0,drawX=0,drawY=0,frame=0;
+ window.addEventListener('pointermove',event=>{glowX=event.clientX;glowY=event.clientY;document.body.classList.add('cursor-active');if(!frame)frame=requestAnimationFrame(updateGlow)});
+ window.addEventListener('pointerleave',()=>document.body.classList.remove('cursor-active'));
+ function updateGlow(){drawX+=(glowX-drawX)*.18;drawY+=(glowY-drawY)*.18;cursorGlow.style.left=drawX+'px';cursorGlow.style.top=drawY+'px';if(Math.abs(glowX-drawX)+Math.abs(glowY-drawY)>.5)frame=requestAnimationFrame(updateGlow);else frame=0}
+}
 const card=document.getElementById('albumCard');
 const stage=document.getElementById('artStage');
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
