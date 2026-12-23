@@ -1,6 +1,10 @@
 const crypto = require('node:crypto');
 
 const API_BASE = 'https://api.audiomack.com/v1';
+// Credenciais públicas incorporadas ao plugin MusicFree Audiomack fornecido pelo usuário.
+// Podem deixar de funcionar se o Audiomack revogar ou limitar esse cliente.
+const PUBLIC_CONSUMER_KEY = 'audiomack-js';
+const PUBLIC_CONSUMER_SECRET = 'f3ac5b086f3eab260520d8e3049561e6';
 
 function encode(value) {
   return encodeURIComponent(String(value))
@@ -10,7 +14,7 @@ function encode(value) {
 function makeOAuthParams(extra = {}) {
   return {
     ...extra,
-    oauth_consumer_key: process.env.AUDIOMACK_CONSUMER_KEY,
+    oauth_consumer_key: process.env.AUDIOMACK_CONSUMER_KEY || PUBLIC_CONSUMER_KEY,
     oauth_nonce: crypto.randomBytes(18).toString('hex'),
     oauth_signature_method: 'HMAC-SHA1',
     oauth_timestamp: String(Math.floor(Date.now() / 1000)),
@@ -29,7 +33,7 @@ function sign(method, path, params) {
     encode(baseUrl),
     encode(normalized)
   ].join('&');
-  const key = encode(process.env.AUDIOMACK_CONSUMER_SECRET) + '&';
+  const key = encode(process.env.AUDIOMACK_CONSUMER_SECRET || PUBLIC_CONSUMER_SECRET) + '&';
   return crypto.createHmac('sha1', key).update(base).digest('base64');
 }
 
@@ -62,13 +66,8 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ error: 'Método não permitido.' });
 
-  const key = process.env.AUDIOMACK_CONSUMER_KEY;
-  const secret = process.env.AUDIOMACK_CONSUMER_SECRET;
-  if (!key || !secret) {
-    return res.status(503).json({
-      error: 'Audiomack ainda não está autenticado. Configure AUDIOMACK_CONSUMER_KEY e AUDIOMACK_CONSUMER_SECRET nas variáveis privadas da Vercel.'
-    });
-  }
+  // Credenciais próprias configuradas na Vercel têm prioridade; na ausência delas,
+  // usa o par público distribuído no plugin de referência.
 
   try {
     const action = String(req.query.action || 'search');
