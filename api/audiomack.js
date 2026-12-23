@@ -129,7 +129,7 @@ module.exports = async function handler(req, res) {
           if (legacyResponse.ok && typeof stream === 'string' && /^https:\/\//i.test(stream)) {
             return res.status(200).json({ url: stream });
           }
-          console.warn('Audiomack legacy resolver did not return a stream:', legacyResponse.status);
+          console.warn('Audiomack legacy resolver returned no stream:', JSON.stringify({ status: legacyResponse.status, keys: Object.keys(legacyData || {}), error: legacyData?.error || null, message: legacyData?.message || null, id: legacyData?.id || null, title: legacyData?.title || null, artist: legacyData?.artist || null, path: trackPath }));
         } catch (error) {
           console.warn('Audiomack legacy resolver failed:', error.message);
         }
