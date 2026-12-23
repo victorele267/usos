@@ -46,8 +46,9 @@ async function audiomackGet(path, params, extraHeaders = {}) {
   });
   const response = await fetch(url, {
     headers: {
-      'user-agent': 'VortexMusic/1.0',
+      'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
       accept: 'application/json',
+      'accept-language': 'en-US,en;q=0.9',
       ...extraHeaders
     }
   });
@@ -97,12 +98,29 @@ module.exports = async function handler(req, res) {
     if (action === 'stream') {
       const id = String(req.query.id || '').trim();
       if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'ID de faixa inválido.' });
-      const data = await audiomackGet('/music/play/' + encodeURIComponent(id), {
-        environment: 'desktop-web',
-        hq: 'true',
-        section: '/search'
-      }, { origin: 'https://audiomack.com' });
-      if (!data.signedUrl) return res.status(404).json({ error: 'Audiomack não forneceu uma URL de reprodução para esta faixa.' });
+      let data;
+      let lastError;
+      // Algumas faixas só entregam URL assinada em qualidade padrão.
+      for (const hq of ['true', 'false']) {
+        try {
+          data = await audiomackGet('/music/play/' + encodeURIComponent(id), {
+            environment: 'desktop-web',
+            hq,
+            section: '/search'
+          }, {
+            origin: 'https://audiomack.com',
+            referer: 'https://audiomack.com/'
+          });
+          if (data.signedUrl) break;
+        } catch (error) {
+          lastError = error;
+          if (error.status && ![403, 404, 429, 500, 502, 503, 504].includes(error.status)) throw error;
+        }
+      }
+      if (!data || !data.signedUrl) {
+        if (lastError) throw lastError;
+        return res.status(404).json({ error: 'Audiomack não disponibilizou um stream para esta faixa.' });
+      }
       return res.status(200).json({ url: data.signedUrl });
     }
 
