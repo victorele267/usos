@@ -149,6 +149,47 @@ async function musixmatchLyrics(track, artist, album, duration) {
   if (lineRows.length) return { kind: 'line', source: 'Musixmatch', rows: lineRows };
   return null;
 }
+function parseQrc(xml, title, artist) {
+  const match = String(xml || '').match(/LyricContent="([\\s\\S]*?)"\\s*(?:\\/?>|[a-zA-Z]+=)/);
+  const body = (match ? match[1] : String(xml || ''))
+    .replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'");
+  const rows = [];
+  for (const raw of body.split(/\\r?\\n/)) {
+    const line = raw.trim();
+    const header = line.match(/^\\[(\\d+),(\\d+)\\]/);
+    if (!header) continue;
+    const startMs = Number(header[1]);
+    const rest = line.slice(header[0].length);
+    const words = [];
+    let textStart = 0;
+    const re = /\\((\\d+),(\\d+)\\)/g;
+    let token;
+    while ((token = re.exec(rest))) {
+      const character = rest.slice(textStart, token.index);
+      if (character) words.push({ character, time: Math.max(0, (Number(token[1]) - startMs) / 1000) });
+      textStart = token.index + token[0].length;
+    }
+    const lyric = words.map(word => word.character).join('').trim();
+    if (!lyric || !words.length) continue;
+    if (/^(lyrics by|composed by|arranged by|producer|作词|作曲|编曲|制作人|演唱|混音|母带)/i.test(lyric)) continue;
+    rows.push({ start: startMs / 1000, end: (startMs + Number(header[2])) / 1000, lyric, syncedLyric: words });
+  }
+  const titleNorm = normalize(title), artistNorm = normalize(artist);
+  return rows.filter((row, index) => {
+    if (index > 1) return true;
+    const text = normalize(row.lyric);
+    return !(titleNorm && text.includes(titleNorm)) && !(artistNorm && text === artistNorm);
+  });
+}
+async function qqLyrics(track, artist, album, duration) {
+  const params = new URLSearchParams({
+    s: track, a: artist, al: album || '', d: String(Math.round(duration || 0))
+  });
+  const data = await request('https://api.betterlyrics.org/qq/getLyrics?' + params.toString(), {}, 6500);
+  const rows = parseQrc(data?.lyrics || '', track, artist);
+  return rows.length ? { kind: 'word', source: 'QQ Music · Better Lyrics', rows } : null;
+}
 async function neteaseLyrics(track, artist, duration) {
   const query = encodeURIComponent((track + ' ' + artist).trim());
   const search = await request('https://music.163.com/api/cloudsearch/pc?type=1&limit=8&offset=0&s=' + query, {
@@ -210,6 +251,7 @@ module.exports = async function handler(req, res) {
   if (hit && Date.now() - hit.at < CACHE_TTL) return json(res, 200, hit.data);
 
   const jobs = await Promise.allSettled([
+    qqLyrics(track, artist, album, duration),
     musixmatchLyrics(track, artist, album, duration),
     neteaseLyrics(track, artist, duration),
     lrclibLyrics(track, artist, album, duration)
