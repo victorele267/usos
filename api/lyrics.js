@@ -150,20 +150,20 @@ async function musixmatchLyrics(track, artist, album, duration) {
   return null;
 }
 function parseQrc(xml, title, artist) {
-  const match = String(xml || '').match(/LyricContent="([\\s\\S]*?)"\\s*(?:\\/?>|[a-zA-Z]+=)/);
+  const match = String(xml || '').match(/LyricContent="([\s\S]*?)"\s*(?:\/?>|[a-zA-Z]+=)/);
   const body = (match ? match[1] : String(xml || ''))
     .replace(/&quot;/g, '"').replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&apos;/g, "'");
   const rows = [];
-  for (const raw of body.split(/\\r?\\n/)) {
+  for (const raw of body.split(/\r?\n/)) {
     const line = raw.trim();
-    const header = line.match(/^\\[(\\d+),(\\d+)\\]/);
+    const header = line.match(/^\[(\d+),(\d+)\]/);
     if (!header) continue;
     const startMs = Number(header[1]);
     const rest = line.slice(header[0].length);
     const words = [];
     let textStart = 0;
-    const re = /\\((\\d+),(\\d+)\\)/g;
+    const re = /\((\d+),(\d+)\)/g;
     let token;
     while ((token = re.exec(rest))) {
       const character = rest.slice(textStart, token.index);
