@@ -70,61 +70,47 @@ function streamUrl(t){return t.streamUrl||API+'/tracks/'+encodeURIComponent(t.id
 async function searchAudius(q,sort){const res=await api('/tracks/search',{query:q,sort_method:sort,limit:20,only_downloadable:'false'});return (res.data||[]).map(t=>({...t,source:'Audius'}))}
 async function searchAudiomack(q){const u='/api/audiomack?action=search&q='+encodeURIComponent(q||'');const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error||'Audiomack indisponível');return (j.results||[]).map(t=>({...t,id:String(t.id),title:t.title||'Faixa sem título',artist:t.artist||'Audiomack',artwork:t.artwork||FALLBACK_COVER,source:'Audiomack',audiomackId:t.id}))}
 function clearLyrics(message){lyricRows=[];lyricWords=[];lyricWordEls=[];lyricLineEls=[];activeLyric=-1;activeWord=-1;$('lyricsLines').innerHTML='<div class="lyrics-empty">'+esc(message||'Letra sincronizada indisponível para esta faixa.')+'</div>';$('lyricsSource').textContent='Sem letra sincronizada'}
-function parseLrc(value){return String(value||'').split(String.fromCharCode(10)).flatMap(line=>{const out=[];const re=/\\[(\\d{1,2}):(\\d{2})(?:\\.(\\d{1,3}))?\\]/g;let m;while((m=re.exec(line))!==null){out.push({time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:line.replace(/\\[[^\\]]+\\]/g,'').trim()})}return out}).filter(x=>x.text).sort((a,b)=>a.time-b.time)}
+function parseLrc(value){return String(value||'').split(/\r?\n/).flatMap(line=>{const out=[];const re=/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g;let m;while((m=re.exec(line))!==null){out.push({time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:line.replace(/\[[^\]]+\]/g,'').trim()})}return out}).filter(x=>x.text).sort((a,b)=>a.time-b.time)}
 async function loadLyrics(t){
  const requestId=++lyricsRequestId;
- clearLyrics('Procurando letra sincronizada…');
- $('lyricsSource').textContent='Buscando no Musixmatch…';
+ clearLyrics('Procurando a melhor sincronização disponível…');
+ $('lyricsSource').textContent='Buscando palavra por palavra…';
  try{
-  const p=new URLSearchParams({track:t.title||'',artist:t.artist||t.user?.name||'',length:String(Math.round((Number(t.duration)||0)*1000))});
+  const p=new URLSearchParams({track:t.title||'',artist:t.artist||t.user?.name||'',album:t.album||'',length:String(Math.round((Number(t.duration)||0)*1000))});
   const r=await fetch('/api/lyrics?'+p.toString());
   const d=await r.json();
   if(requestId!==lyricsRequestId)return;
-  if(!r.ok)throw new Error(d.error||'Serviço de letras indisponível');
+  if(!r.ok)throw new Error(d.error||'Nenhuma letra sincronizada encontrada.');
   const wordData=d.lyrics?.wordSynced;
   const lineData=d.lyrics?.lineSynced;
   if(wordData&&Array.isArray(wordData.lyrics)&&wordData.lyrics.length){
-   lyricRows=wordData.lyrics.map((line,i)=>({time:Number(line.start)||0,end:Number(line.end)||0,text:line.lyric||'',words:Array.isArray(line.syncedLyric)?line.syncedLyric:[],index:i}));
+   lyricRows=wordData.lyrics.map((line,i)=>({
+    time:Number(line.start)||0,end:Number(line.end)||0,text:String(line.lyric||''),
+    words:Array.isArray(line.syncedLyric)?line.syncedLyric.map(token=>({character:String(token.character??''),time:Number(token.time)||0})).filter(token=>token.character):[],index:i
+   })).filter(line=>line.words.length);
    lyricWords=[];
-   lyricRows.forEach((line,lineIndex)=>line.words.forEach(token=>{
-    if(token&&token.character!==undefined)lyricWords.push({time:line.time+(Number(token.time)||0),text:String(token.character),lineIndex});
-   }));
-   $('lyricsSource').textContent=(wordData.source||'Musixmatch')+' · palavra por palavra';
+   lyricRows.forEach((line,lineIndex)=>line.words.forEach(token=>lyricWords.push({time:line.time+token.time,lineIndex,token})));
+   lyricWords.sort((a,b)=>a.time-b.time);
+   lyricWords.forEach((word,index)=>{word.token.wordIndex=index});
+   $('lyricsSource').textContent=(wordData.source||'Fonte sincronizada')+' · palavra por palavra';
   }else if(lineData){
    const parsed=Array.isArray(lineData.lyrics)?lineData.lyrics.map(x=>({time:Number(x.time)||0,text:String(x.text||'')})):parseLrc(lineData.lyrics);
    lyricRows=parsed.filter(x=>x.text).map((x,i)=>({...x,index:i,words:[]}));
-   $('lyricsSource').textContent=(lineData.source||'Letras sincronizadas')+' · por linha';
+   lyricWords=[];
+   $('lyricsSource').textContent=(lineData.source||'Fonte sincronizada')+' · por linha';
   }
   if(!lyricRows.length){clearLyrics('Não encontrei letra sincronizada para esta música.');return}
   $('lyricsLines').innerHTML=lyricRows.map((line,i)=>{
-   const content=line.words?.length?line.words.map((token,j)=>'<span class="lyric-word" data-word="'+(lyricWords.length?lyricWords.findIndex(w=>w.lineIndex===i&&w.text===String(token.character)&&w.time===line.time+(Number(token.time)||0)):-1)+'">'+esc(token.character)+'</span>').join('') : esc(line.text);
+   const content=line.words?.length?line.words.map(token=>'<span class="lyric-word" data-word="'+token.wordIndex+'">'+esc(token.character)+'</span>').join(''):esc(line.text);
    return '<div class="lyric-line" data-lyric="'+i+'">'+content+'</div>';
   }).join('');
-  lyricWordEls=Array.from(document.querySelectorAll('.lyric-word'));
   lyricLineEls=Array.from(document.querySelectorAll('.lyric-line'));
-  lyricWords.sort((a,b)=>a.time-b.time);
+  lyricWordEls=[];
+  document.querySelectorAll('.lyric-word').forEach(el=>{lyricWordEls[Number(el.dataset.word)]=el});
+  activeLyric=-1;activeWord=-1;
   syncLyrics();
  }catch(e){
-  if(requestId!==lyricsRequestId)return;
-  try{
-   const artist=t.artist||t.user?.name||'';
-   const p=new URLSearchParams({track_name:t.title||'',artist_name:artist,duration:String(Math.round(Number(t.duration)||0))});
-   let fallback=await fetch('https://lrclib.net/api/get?'+p.toString());
-   let data=fallback.ok?await fallback.json():null;
-   if(!data?.syncedLyrics){
-    fallback=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent((t.title||'')+' '+artist));
-    if(fallback.ok){const matches=await fallback.json();data=Array.isArray(matches)?matches.find(x=>x.syncedLyrics):null}
-   }
-   if(requestId!==lyricsRequestId)return;
-   lyricRows=parseLrc(data?.syncedLyrics).map((x,i)=>({...x,index:i,words:[]}));
-   if(!lyricRows.length)throw new Error('Não encontrei letra sincronizada para esta faixa.');
-   $('lyricsSource').textContent='LRCLIB · alternativa (Musixmatch indisponível)';
-   $('lyricsLines').innerHTML=lyricRows.map((line,i)=>'<div class="lyric-line" data-lyric="'+i+'">'+esc(line.text)+'</div>').join('');
-   lyricLineEls=Array.from(document.querySelectorAll('.lyric-line'));
-   syncLyrics();
-  }catch(fallbackError){
-   if(requestId===lyricsRequestId)clearLyrics(fallbackError.message||'Não foi possível consultar as letras agora.');
-  }
+  if(requestId===lyricsRequestId)clearLyrics(e.message||'Não foi possível consultar letras sincronizadas.');
  }
 }
 function syncLyrics(){
