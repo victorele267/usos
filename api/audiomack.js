@@ -61,6 +61,35 @@ async function audiomackGet(path, params, extraHeaders = {}) {
   return body;
 }
 
+async function audiomackPost(path, params, extraHeaders = {}) {
+  const oauth = makeOAuthParams(params);
+  const signature = sign('POST', path, oauth);
+  const url = new URL(API_BASE + path);
+  Object.entries({ ...oauth, oauth_signature: signature }).forEach(([k, v]) => {
+    if (!(k in params)) url.searchParams.set(k, String(v));
+  });
+  const body = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => body.set(k, String(v)));
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      accept: 'application/json, text/plain, */*',
+      'content-type': 'application/x-www-form-urlencoded',
+      'accept-language': 'pt-BR,pt;q=0.9,en;q=0.8',
+      ...extraHeaders
+    },
+    body
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    const error = new Error('Audiomack POST respondeu HTTP ' + response.status + ': ' + text.slice(0, 180));
+    error.status = response.status;
+    throw error;
+  }
+  try { return JSON.parse(text); } catch { return text.trim().replace(/^"|"$/g, ''); }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -137,6 +166,21 @@ module.exports = async function handler(req, res) {
 
       if (/^\d+$/.test(id)) {
         let lastError;
+        // O endpoint POST legado documentado retorna a URL assinada como texto.
+        for (const hq of ['true', 'false']) {
+          try {
+            const posted = await audiomackPost('/music/' + encodeURIComponent(id) + '/play', { hq }, browserHeaders);
+            const stream = typeof posted === 'string'
+              ? posted
+              : posted?.url || posted?.streaming_url || posted?.signedUrl;
+            if (typeof stream === 'string' && /^https:\/\//i.test(stream)) {
+              return res.status(200).json({ url: stream });
+            }
+            lastError = new Error('Audiomack POST não retornou uma URL de áudio.');
+          } catch (error) {
+            lastError = error;
+          }
+        }
         for (const hq of ['true', 'false']) {
           try {
             const section = trackPath ? '/' + trackPath : '/search';
