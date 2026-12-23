@@ -1,233 +1,84 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#121212">
-<meta name="description" content="Victor Music — descubra músicas e playlists e ouça pelo Spotify.">
-<title>Victor Music — Sua música, seu espaço</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b0a"><meta name="description" content="VortexMusic — descubra e ouça música em uma experiência imersiva.">
+<title>VortexMusic — Entre no som</title>
 <style>
-:root{color-scheme:dark;--bg:#090b0a;--surface:#121512;--panel:#181d19;--line:#29332c;--text:#f5f7f5;--muted:#a6afa8;--green:#1ed760;--green2:#1db954}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 50% -15%,#1db95425,transparent 48%),linear-gradient(135deg,#0b0e0c,#090b0a 60%)}
-a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-header{position:sticky;top:0;z-index:30;background:#090b0ad9;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12}
-.nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:22px}
-.brand{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;letter-spacing:-.04em}
-.brand-mark{width:36px;height:36px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#071009;box-shadow:0 0 26px #1ed76035}
-.brand-mark svg{width:23px;height:23px}
-.brand span:last-child span{color:var(--green)}
-.links{display:flex;align-items:center;gap:7px}
-.links a{font-size:13px;color:#b5bdb7;padding:9px 12px;border-radius:30px;transition:background .2s,color .2s}
-.links a:hover{background:#ffffff10;color:#fff}
-.nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 18px;border-radius:999px;background:var(--green);color:#071009;font-size:13px;font-weight:800;border:1px solid var(--green);transition:transform .2s,filter .2s,box-shadow .2s;cursor:pointer}
-.nav-cta:hover,.button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 8px 28px #1ed76024}
-.button.secondary{background:#ffffff08;color:#f4f7f4;border-color:#ffffff28}
-.button.secondary:hover{background:#ffffff12}
-.menu{display:none;background:#111713;color:white;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
-.hero{position:relative;padding:94px 0 70px;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:55px}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid #1ed76045;background:#1ed7600e;color:#c7f8d5;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
-h1{font-size:clamp(46px,6.5vw,78px);line-height:.99;letter-spacing:-.07em;margin:23px 0 20px;max-width:700px}
-h1 span{color:var(--green)}
-.hero-copy>p{max-width:560px;color:var(--muted);font-size:17px;margin:0}
-.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}
-.hero-note{margin-top:24px;color:#7f8b82;font-size:12px}
-.art-stage{min-height:390px;display:grid;place-items:center;perspective:1000px;position:relative}
-.art-glow{position:absolute;width:290px;height:290px;border-radius:50%;background:#1ed76024;filter:blur(65px)}
-.album-card{position:relative;width:min(310px,75vw);aspect-ratio:1;border-radius:26px;overflow:hidden;background:linear-gradient(145deg,#203c2a,#0b1710 60%,#1ed760);border:1px solid #ffffff28;box-shadow:0 35px 90px #000a,0 0 65px #1ed76018;transform-style:preserve-3d;transition:transform .15s ease-out;will-change:transform}
-.album-card:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff2a,transparent 38%,#0005 75%);pointer-events:none}
-.album-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff2b;border-radius:50%;right:-40px;top:-45px;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06,0 0 0 58px #ffffff04}
-.album-inner{position:absolute;inset:0;padding:27px;display:flex;flex-direction:column;justify-content:space-between;transform:translateZ(35px)}
-.album-label{font-size:10px;letter-spacing:.2em;font-weight:900;color:#d6f8df}
-.disc{align-self:center;width:155px;height:155px;border-radius:50%;background:repeating-radial-gradient(circle,#101512 0 3px,#25392b 4px 5px);border:1px solid #ffffff40;display:grid;place-items:center;box-shadow:0 14px 35px #0008;position:relative}
-.disc:before{content:"";position:absolute;inset:39%;border-radius:50%;background:var(--green);box-shadow:0 0 25px #1ed76065}
-.disc:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#101510}
-.album-title{font-size:32px;line-height:1;font-weight:900;letter-spacing:-.06em}
-.album-sub{color:#d3e4d7;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
-.sound-bars{display:flex;align-items:end;gap:5px;height:34px;position:absolute;bottom:27px;right:27px;transform:translateZ(50px)}
-.sound-bars i{display:block;width:4px;border-radius:8px;background:var(--green);animation:equalize 1s ease-in-out infinite alternate}
-.sound-bars i:nth-child(1){height:12px;animation-delay:-.3s}.sound-bars i:nth-child(2){height:25px;animation-delay:-.8s}.sound-bars i:nth-child(3){height:17px;animation-delay:-.5s}.sound-bars i:nth-child(4){height:30px;animation-delay:-.1s}.sound-bars i:nth-child(5){height:14px;animation-delay:-.6s}
-@keyframes equalize{from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(1);opacity:1}}
-.section{padding:75px 0}
-.section.dark{background:#090b0a;color:#f5f7f5;border-top:1px solid #ffffff0e;border-bottom:1px solid #ffffff0e}
-.section.light{background:linear-gradient(145deg,#f5f7f5,#e8ece9);color:#101510;border-top:1px solid #dce2dd;border-bottom:1px solid #dce2dd}
-.section.light .kicker{color:#168a3e}.section.light .section-head p{color:#59635c}
-.section.light .player-info,.section.light .player-frame{background:linear-gradient(145deg,#fff,#e9eeea);border-color:#cdd6cf;box-shadow:0 22px 55px #17251a18}
-.section.light .player-info h3{color:#111a13}.section.light .player-info p{color:#59635c}
-.section.light .input-label{color:#27342a}.section.light select,.section.light input{background:#fff;color:#152017;border-color:#c6d0c8}
-.section.light .frame-top{color:#68736b}.section.light .frame-top strong{color:#172018}.section.light .embed-caption{color:#68736b}
-.section.light .how-card{background:#fff;color:#111;border-color:#d4ddd6;box-shadow:0 15px 35px #17251a10}
-.section.light .how-card p{color:#59635c}.section.light details{background:#fff;border-color:#d3dbd5}.section.light summary{color:#172018}.section.light details p{color:#59635c}
-.section.light .notice{background:#e4f8e9;border-color:#b9e5c5;color:#35543d}.section.light .notice strong{color:#123d20}
-.section.light .spotify-badge{color:#17602e}.section.light .input-row button{background:#15883c;color:#fff}
-.section.light .embed-wrap{background:#121212}
-#cursorGlow{position:fixed;left:0;top:0;width:390px;height:390px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,#1ed76020 0%,#1ed7600c 28%,transparent 68%);filter:blur(12px);transition:opacity .25s}
-body.cursor-active #cursorGlow{opacity:1}
-.how-card,.player-info,.player-frame{transform-style:preserve-3d;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.how-card:hover,.player-info:hover,.player-frame:hover{transform:perspective(900px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-3px);box-shadow:0 22px 50px #0002}
-.section.light .how-card:hover,.section.light .player-info:hover,.section.light .player-frame:hover{box-shadow:0 24px 50px #17251a24}
-#searchSpotify{display:flex;gap:9px;margin-top:15px}#searchSpotify input{min-width:0}
-#searchSpotify button{flex:0 0 auto;border:0;border-radius:11px;background:#1ed760;color:#071009;font-weight:850;font-size:12px;padding:0 16px;cursor:pointer}
-.search-note{font-size:11px!important;color:#829087!important;margin-top:8px!important}.section.light .search-note{color:#68736b!important}
-.section-head{max-width:680px;margin-bottom:30px}
-.kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--green);font-weight:850}
-h2{font-size:clamp(30px,4vw,45px);line-height:1.1;letter-spacing:-.05em;margin:11px 0}
-.section-head p{margin:0;color:var(--muted)}
-.player-layout{display:grid;grid-template-columns:.72fr 1.28fr;gap:18px;align-items:stretch}
-.player-info,.player-frame{border:1px solid #ffffff14;border-radius:22px;background:linear-gradient(145deg,#171d19,#101411);padding:25px}
-.player-info{display:flex;flex-direction:column;justify-content:space-between;min-height:370px}
-.spotify-badge{display:inline-flex;align-items:center;gap:8px;color:#c8f6d4;font-size:12px;font-weight:800}
-.spotify-badge svg{width:20px;height:20px;fill:var(--green)}
-.player-info h3{font-size:27px;line-height:1.12;letter-spacing:-.04em;margin:23px 0 10px}
-.player-info p{color:var(--muted);font-size:14px;margin:0}
-.input-label{display:block;font-size:12px;font-weight:750;color:#dce4de;margin:19px 0 8px}
-select,input{width:100%;border:1px solid #344138;background:#0b100d;color:#f3f7f4;border-radius:11px;padding:12px 13px;outline:none}
-select:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 3px #1ed76018}
-.input-row{display:flex;gap:8px;margin-top:9px}
-.input-row input{min-width:0}
-.input-row button{flex:0 0 auto;border:0;border-radius:11px;background:var(--green);color:#071009;font-size:12px;font-weight:850;padding:0 15px;cursor:pointer}
-.helper{font-size:11px!important;color:#859188!important;margin-top:9px!important}
-.player-frame{padding:13px;background:#0b0e0c;min-height:370px;display:flex;flex-direction:column}
-.frame-top{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 12px;color:#9ca79f;font-size:11px}
-.frame-top strong{color:#e9f0eb;font-size:12px}
-.embed-wrap{flex:1;min-height:320px;border-radius:14px;overflow:hidden;background:#121212}
-.embed-wrap iframe{display:block;width:100%;height:100%;min-height:320px;border:0}
-.embed-wrap.track iframe{min-height:152px}
-.embed-wrap.track{min-height:152px;display:flex;align-items:flex-start}
-.embed-wrap.track iframe{height:152px}
-.embed-caption{padding:12px 8px 3px;color:#748078;font-size:10px}
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.how-card{padding:23px;border:1px solid #ffffff13;border-radius:18px;background:#141a16;transition:transform .25s,border-color .25s}
-.how-card:hover{transform:translateY(-4px);border-color:#1ed76055}
-.how-num{width:34px;height:34px;border-radius:11px;background:#1ed76016;color:var(--green);display:grid;place-items:center;font-size:12px;font-weight:900}
-.how-card h3{font-size:17px;margin:18px 0 7px}
-.how-card p{font-size:13px;color:var(--muted);margin:0}
-.notice{padding:19px 21px;border:1px solid #1ed7602a;border-radius:16px;background:#1ed7600b;color:#b9c8bd;font-size:13px;margin-top:16px}
-.notice strong{color:#e9f8ed}
-.faq{display:grid;gap:10px;max-width:850px}
-details{border:1px solid #ffffff16;border-radius:14px;background:#141a16;padding:0 18px}
-summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:700;font-size:14px;position:relative}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";position:absolute;right:0;top:10px;color:var(--green);font-size:21px}
-details[open] summary:after{content:"−"}
-details p{color:var(--muted);font-size:13px;margin:0;padding:0 0 17px}
-.credits{padding:34px 0;background:#090c0a;border-top:1px solid #ffffff10}
-.credit-row{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;color:#879189;font-size:12px}
-.credit-row strong{color:#e9f0eb}
-footer{padding:22px 0;color:#758078;font-size:11px}
-.footer-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:15px}.hero-copy{text-align:center}.hero-copy>p{margin:auto}.hero-actions{justify-content:center}.art-stage{min-height:330px}.player-layout{grid-template-columns:1fr}.player-info{min-height:0}.how-grid{grid-template-columns:1fr}}
-@media(max-width:700px){.links,.nav-cta{display:none}.menu{display:block}.links.open{display:flex;position:absolute;top:70px;left:16px;right:16px;flex-direction:column;align-items:stretch;padding:12px;background:#101511;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 18px 40px #0009}.links.open a{padding:12px}.hero{padding:65px 0 45px}.hero-copy>p{font-size:15px}.art-stage{min-height:300px}.album-card{width:260px}.section{padding:58px 0}.player-info,.player-frame{padding:18px}.player-frame{min-height:0}.embed-wrap{min-height:352px}.embed-wrap iframe{min-height:352px}.embed-wrap.track{min-height:152px}.embed-wrap.track iframe{min-height:152px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.album-card{transform:none!important}}
-</style>
-</head>
-<body>
-<div id="cursorGlow" aria-hidden="true"></div>
-<header><div class="wrap nav">
-<a class="brand" href="#inicio" aria-label="Victor Music, início"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.51-.6 11.66 1.34.35.22.46.68.25 1.03Zm1.37-3.05a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.57-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6.44.27.58.85.31 1.29Zm.12-3.18c-3.87-2.3-10.26-2.52-13.96-1.4a1.13 1.13 0 1 1-.65-2.17c4.25-1.29 11.31-1.04 15.77 1.61a1.13 1.13 0 0 1-1.16 1.96Z"/></svg></span><span>VICTOR <span>MUSIC</span></span></a>
-<nav class="links" id="links"><a href="#player">Player</a><a href="#como-usar">Como usar</a><a href="#duvidas">Dúvidas</a><a href="#creditos">Créditos</a></nav>
-<a class="nav-cta" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Abrir Spotify ↗</a>
-<button class="menu" id="menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
-</div></header>
+:root{--ink:#f6f8f6;--muted:#aeb9b1;--accent:#9dff72;--panel:rgba(18,24,20,.78);--line:rgba(255,255,255,.13);--scroll:0}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#090b0a;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;overflow-x:hidden;transition:color .35s}button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+#world{position:fixed;inset:0;z-index:-3;pointer-events:none;background:linear-gradient(145deg,#080b09,#17241a 48%,#080b09);transition:background .25s}
+#world:before,#world:after{content:"";position:absolute;border-radius:50%;filter:blur(85px);opacity:.4;transform:translate3d(0,calc(var(--scroll)*-80px),0)}
+#world:before{width:55vw;height:55vw;left:-20vw;top:5vh;background:#62ed8735}#world:after{width:50vw;height:50vw;right:-20vw;top:55vh;background:#9d72ff2b}
+body.scrolled-light{color:#151b16}body.scrolled-light #world{background:linear-gradient(145deg,#edf2ec,#dce8dc 48%,#f5f3eb)}body.scrolled-light #world:before{background:#73c98255}body.scrolled-light #world:after{background:#a9a0df45}
+.wrap{width:min(1160px,calc(100% - 42px));margin:auto}
+header{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:rgba(7,10,8,.65);backdrop-filter:blur(22px);transition:background .35s,border-color .35s}
+body.scrolled-light header{background:rgba(245,248,243,.72);border-color:#17251a20}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:950;letter-spacing:-.06em}.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#d1ffb8,#61db7a);display:grid;place-items:center;color:#0a180d;box-shadow:0 7px 28px #8eff7650;transform:rotate(-9deg)}.brand-mark svg{width:24px}.brand em{font-style:normal;color:var(--accent)}body.scrolled-light .brand em{color:#278c47}
+nav{display:flex;gap:7px}nav a{padding:9px 13px;border-radius:30px;font-size:13px;color:#c3cdc5}body.scrolled-light nav a{color:#354238}nav a:hover{background:#ffffff16}.nav-btn,.btn{border:1px solid transparent;border-radius:999px;padding:12px 19px;background:linear-gradient(120deg,#d4ffb9,#72e78a);color:#102015;font-weight:850;font-size:13px;box-shadow:0 8px 30px #86f18a26;transition:transform .25s,box-shadow .25s}.nav-btn:hover,.btn:hover{transform:translateY(-3px);box-shadow:0 13px 35px #86f18a45}.menu{display:none;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.hero{min-height:730px;padding:105px 0 90px;display:grid;align-items:center;position:relative}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid #9dff7248;background:#9dff7212;color:#d6ffca;padding:8px 13px;border-radius:30px;font-size:10px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.eyebrow i{width:7px;height:7px;border-radius:50%;background:#a8ff78;box-shadow:0 0 15px #a8ff78}
+h1{font-size:clamp(54px,7vw,94px);line-height:.91;letter-spacing:-.085em;margin:25px 0 25px;max-width:720px}h1 span{background:linear-gradient(110deg,#e2ffc8,#7cf39b 55%,#b6a0ff);color:transparent;background-clip:text}.hero-copy p{font-size:17px;color:var(--muted);max-width:520px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn.ghost{background:#ffffff0c;border-color:#ffffff35;color:inherit;box-shadow:none}.hero-caption{font-size:11px;color:#91a097;margin-top:24px}
+.scene{height:510px;position:relative;perspective:1200px;display:grid;place-items:center;isolation:isolate}.orbital{position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid #baffb42c;transform:rotateX(68deg) rotateZ(-25deg);box-shadow:0 0 65px #8bff8b10,inset 0 0 55px #8bff8b0b;animation:orbit 19s linear infinite}.orbital:before,.orbital:after{content:"";position:absolute;inset:35px;border:1px solid #baffb426;border-radius:50%}.orbital:after{inset:75px}.core{width:285px;height:345px;position:relative;transform-style:preserve-3d;transform:rotateY(-20deg) rotateX(8deg);transition:transform .18s ease-out;animation:float 6s ease-in-out infinite}.core-face{position:absolute;inset:0;border-radius:32px;background:linear-gradient(145deg,#344e38 0%,#101b14 42%,#192c20 100%);border:1px solid #d8ffdc55;box-shadow:inset 1px 1px 1px #ffffff40,0 45px 90px #0009,0 0 65px #8dff8b25;overflow:hidden;transform:translateZ(25px)}.core-face:before{content:"";position:absolute;inset:-30%;background:linear-gradient(120deg,transparent 30%,#ffffff35 45%,transparent 57%);transform:translateX(-70%) rotate(15deg);animation:shine 7s ease-in-out infinite}.core-face:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;border:1px solid #e2ffe455;left:27px;top:42px;box-shadow:0 0 0 15px #c7ffc50b,0 0 0 32px #c7ffc509,0 0 0 52px #c7ffc506}.core-content{position:absolute;inset:0;padding:27px;display:flex;flex-direction:column;justify-content:space-between;transform:translateZ(55px)}.core-top{font-size:10px;letter-spacing:.24em;font-weight:900;color:#c9f9c6}.core-disc{align-self:center;width:145px;height:145px;border-radius:50%;background:repeating-radial-gradient(circle,#101510 0 3px,#526b54 4px 5px);border:1px solid #d9ffdc77;box-shadow:0 20px 45px #0008;position:relative}.core-disc:after{content:"";position:absolute;inset:43%;border-radius:50%;background:linear-gradient(145deg,#e4ffca,#66d984);box-shadow:0 0 25px #baff9b}.core-bottom{font-size:29px;line-height:.95;font-weight:950;letter-spacing:-.07em}.core-bottom small{display:block;font-size:9px;letter-spacing:.2em;color:#b6d9b8;margin-top:9px}.float-chip{position:absolute;padding:12px 16px;border:1px solid #d7ffd933;border-radius:15px;background:#101a13b8;backdrop-filter:blur(15px);box-shadow:0 18px 35px #0005;font-size:11px;font-weight:800;color:#e7ffe3;animation:float 5s ease-in-out infinite}.chip-a{top:55px;right:0;transform:translateZ(90px)}.chip-b{bottom:55px;left:0;animation-delay:-2s}.wave{position:absolute;bottom:50px;right:30px;display:flex;align-items:center;gap:4px;height:35px}.wave i{width:4px;border-radius:8px;background:#baff88;animation:wave 1s ease-in-out infinite alternate}.wave i:nth-child(1){height:12px}.wave i:nth-child(2){height:26px;animation-delay:-.3s}.wave i:nth-child(3){height:18px;animation-delay:-.7s}.wave i:nth-child(4){height:31px;animation-delay:-.2s}.wave i:nth-child(5){height:15px;animation-delay:-.5s}
+@keyframes orbit{to{transform:rotateX(68deg) rotateZ(335deg)}}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -13px}}@keyframes shine{0%,45%{transform:translateX(-80%) rotate(15deg)}75%,100%{transform:translateX(80%) rotate(15deg)}}@keyframes wave{to{transform:scaleY(.35);opacity:.55}}
+.section{padding:100px 0;position:relative}.section-head{max-width:720px;margin-bottom:34px}.kicker{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:#aaff83}.section h2{font-size:clamp(34px,4.5vw,56px);letter-spacing:-.07em;line-height:1;margin:12px 0 15px}.section-head p{color:var(--muted);margin:0}.glass{background:var(--panel);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(22px);box-shadow:0 30px 80px #0002}
+.search-panel{padding:24px;display:grid;grid-template-columns:1fr auto;gap:12px}.search-box{display:flex;align-items:center;gap:12px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:16px;padding:0 16px}.search-box svg{width:20px;flex:none;color:#b9fca4}.search-box input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:inherit;padding:17px 0;font-size:15px}.search-box input::placeholder{color:#98a69b}.search-panel button{border:0}.search-tools{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#aab6ac;font-size:11px}.search-tools select{background:#ffffff0b;border:1px solid #ffffff20;color:inherit;border-radius:10px;padding:9px 12px}
+.results-head{display:flex;align-items:center;justify-content:space-between;margin:32px 0 14px;gap:15px}.results-head h3{font-size:17px;margin:0}.results-head span{font-size:11px;color:var(--muted)}.results{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.track-card{min-width:0;padding:13px;border-radius:20px;background:#ffffff0b;border:1px solid #ffffff15;transition:transform .3s,background .3s,border-color .3s;transform-style:preserve-3d}.track-card:hover{transform:perspective(800px) rotateX(2deg) rotateY(-3deg) translateY(-7px);background:#ffffff14;border-color:#baff884d}.cover{width:100%;aspect-ratio:1;border-radius:13px;object-fit:cover;background:linear-gradient(145deg,#263a2a,#111)}.track-title{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:12px 0 2px}.track-artist{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-actions{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}.play-small,.download-small{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff22;background:#ffffff10;color:inherit;display:grid;place-items:center}.play-small{background:linear-gradient(145deg,#d5ffb8,#70e68b);color:#102015;border:0}.download-small:disabled{opacity:.3;cursor:not-allowed}.empty{grid-column:1/-1;padding:50px 20px;text-align:center;border:1px dashed #ffffff35;border-radius:20px;color:var(--muted)}
+.player-section{padding:50px 0 125px}.player-shell{padding:20px;display:grid;grid-template-columns:72px 1fr auto;gap:18px;align-items:center}.now-cover{width:72px;height:72px;border-radius:13px;object-fit:cover;background:#263a2a}.now-title{font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now-artist{font-size:11px;color:var(--muted)}.timeline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:10px;color:var(--muted)}.timeline input{flex:1;accent-color:#aaff83;min-width:40px}.controls{display:flex;align-items:center;gap:10px}.control{border:0;background:transparent;color:inherit;font-size:20px;padding:8px}.control.main{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#d5ffb8,#70e68b);color:#102015;font-size:18px}.player-note{font-size:11px;color:var(--muted);margin:13px 5px 0}.download-options{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.download-options select{background:#ffffff0b;border:1px solid #ffffff25;color:inherit;padding:10px 12px;border-radius:11px}.download-options button{border:1px solid #ffffff25;background:#ffffff0b;color:inherit;border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.info-card{padding:25px;border-radius:20px;background:#ffffff0b;border:1px solid #ffffff18}.info-card b{display:block;font-size:15px;margin:16px 0 7px}.info-card p{font-size:12px;color:var(--muted);margin:0}.info-num{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:#aaff8318;color:#baff9b;font-weight:900}
+.credits{padding:36px 0;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff15}.credit-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.credit-row strong{color:inherit}.footer{padding:22px 0 105px;font-size:10px;color:var(--muted)}
+.status{font-size:12px;color:#baff9b;min-height:20px;margin:12px 3px}.loading{opacity:.65;pointer-events:none}
+body.scrolled-light .section-head p,body.scrolled-light .track-artist,body.scrolled-light .now-artist,body.scrolled-light .player-note,body.scrolled-light .search-tools,body.scrolled-light .results-head span,body.scrolled-light .info-card p,body.scrolled-light .credit-row,body.scrolled-light .footer{color:#536056}
+body.scrolled-light .glass{background:#ffffffa6;border-color:#263a2920;box-shadow:0 25px 70px #1d34201a}
+body.scrolled-light .track-card,body.scrolled-light .info-card{background:#ffffff75;border-color:#263a2920}body.scrolled-light .search-box,body.scrolled-light .search-tools select,body.scrolled-light .download-options select,body.scrolled-light .download-options button{background:#ffffffb8;border-color:#263a2920;color:#172219}body.scrolled-light .search-box input{color:#172219}body.scrolled-light .search-box input::placeholder{color:#647168}body.scrolled-light .now-artist,body.scrolled-light .track-artist{color:#58655b}body.scrolled-light .credits{border-color:#263a2920}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-copy{text-align:center}.hero-copy p{margin:auto}.hero-actions{justify-content:center}.scene{height:460px}.results{grid-template-columns:repeat(3,1fr)}.player-shell{grid-template-columns:60px 1fr}.now-cover{width:60px;height:60px}.controls{grid-column:1/-1;justify-content:center}}
+@media(max-width:650px){.wrap{width:min(100% - 28px,1160px)}nav,.nav-btn{display:none}.menu{display:block}.hero{padding:75px 0 35px;min-height:auto}.hero-grid{gap:10px}h1{font-size:clamp(48px,14vw,72px)}.scene{height:390px;transform:scale(.9)}.orbital{width:330px;height:330px}.core{scale:.85}.chip-a{right:-5px}.chip-b{left:-5px}.section{padding:70px 0}.search-panel{grid-template-columns:1fr;padding:14px}.search-panel>.btn{width:100%}.search-tools{align-items:flex-start;flex-direction:column}.results{grid-template-columns:repeat(2,1fr);gap:10px}.track-card{padding:9px}.player-shell{padding:14px;gap:12px}.player-section{padding:20px 0 100px}.info-grid{grid-template-columns:1fr}.credit-row{flex-direction:column;gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body><div id="world"></div>
+<header><div class="wrap nav"><a class="brand" href="#inicio"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17 12 4l7 13M8 13h8M10 17l2-4 2 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>VORTEX<em>MUSIC</em></span></a><nav id="nav"><a href="#buscar">Explorar</a><a href="#player">Player</a><a href="#sobre">Experiência</a><a href="#creditos">Créditos</a></nav><a class="nav-btn" href="#buscar">Descobrir músicas ↗</a><button class="menu" id="menu">☰</button></div></header>
 <main id="inicio">
-<section class="hero"><div class="wrap hero-grid">
-<div class="hero-copy"><div class="eyebrow"><i></i> Seu espaço de música</div><h1>Deixe a música <span>falar.</span></h1><p>Encontre sua próxima faixa favorita. Escolha uma música ou playlist e escute diretamente pelo player oficial do Spotify.</p><div class="hero-actions"><a class="button" href="#player">Ouvir agora <span>↘</span></a><a class="button secondary" href="#como-usar">Como funciona</a></div><div class="hero-note">Uma experiência simples, conectada ao Spotify.</div></div>
-<div class="art-stage" id="artStage"><div class="art-glow"></div><div class="album-card" id="albumCard"><div class="album-inner"><div class="album-label">VICTOR MUSIC · SELECTED SOUND</div><div class="disc"></div><div><div class="album-title">FEEL<br>THE BEAT.</div><div class="album-sub">Music is everything</div></div></div><div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>
-</div></section>
-<section class="section light" id="player"><div class="wrap"><div class="section-head"><div class="kicker">Spotify player</div><h2>Sua próxima música começa aqui.</h2><p>Selecione uma sugestão ou cole um link público do Spotify para carregar uma faixa, playlist ou álbum.</p></div>
-<div class="player-layout">
-<div class="player-info"><div><div class="spotify-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.05 8.51-.6 11.66 1.34.35.22.46.68.25 1.03Zm1.37-3.05a.94.94 0 0 1-1.29.31c-3.23-1.99-8.16-2.57-11.98-1.4a.94.94 0 1 1-.55-1.8c4.37-1.33 9.8-.69 13.51 1.6.44.27.58.85.31 1.29Zm.12-3.18c-3.87-2.3-10.26-2.52-13.96-1.4a1.13 1.13 0 1 1-.65-2.17c4.25-1.29 11.31-1.04 15.77 1.61a1.13 1.13 0 0 1-1.16 1.96Z"/></svg> POWERED BY SPOTIFY</div><h3>Escolha o que quer ouvir.</h3><p>O player oficial abre aqui mesmo. A reprodução, a disponibilidade e os controles são fornecidos pelo Spotify.</p>
-<label class="input-label" for="preset">Sugestões para começar</label><select id="preset"><option value="track/0VjIjW4GlUZAMYd2vXMi3b">The Weeknd — Blinding Lights</option><option value="track/7MXVkk9YMctZqd1Srtv4MB">The Weeknd — Starboy</option><option value="track/5QO79kh1waicV47BqGRL3g">The Weeknd — Save Your Tears</option><option value="playlist/37i9dQZF1DXcBWIGoYBM5M">Today's Top Hits — Playlist</option></select>
-<label class="input-label" for="musicSearch">Buscar qualquer música no Spotify</label><div id="searchSpotify"><input id="musicSearch" type="search" placeholder="Nome da música, artista ou álbum..." autocomplete="off"><button id="searchButton" type="button">Buscar ↗</button></div><p class="search-note">A busca abre os resultados completos no Spotify. Escolha uma faixa e use Compartilhar → Copiar link para carregar no player abaixo.</p><label class="input-label" for="spotifyLink">Ou cole um link do Spotify</label><div class="input-row"><input id="spotifyLink" type="url" inputmode="url" placeholder="https://open.spotify.com/playlist/..."><button id="loadLink" type="button">Carregar</button></div><p class="helper" id="playerMessage" aria-live="polite">Aceita links de faixas, playlists e álbuns públicos do Spotify.</p></div></div>
-<div class="player-frame"><div class="frame-top"><strong id="embedTitle">Tocando no Spotify</strong><span>PLAYER OFICIAL</span></div><div class="embed-wrap" id="embedWrap"><iframe id="spotifyEmbed" title="Player oficial do Spotify" src="https://open.spotify.com/embed/track/0VjIjW4GlUZAMYd2vXMi3b?utm_source=generator&theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="embed-caption">Se o player não carregar, abra o link no Spotify ou verifique as configurações de cookies do navegador.</div></div>
-</div>
-</div></section>
-<section class="section dark" id="como-usar"><div class="wrap"><div class="section-head"><div class="kicker">Guia rápido</div><h2>Como usar o player</h2><p>Você não precisa criar uma conta neste site. A conexão acontece pelo próprio player incorporado do Spotify.</p></div><div class="how-grid">
-<article class="how-card"><div class="how-num">01</div><h3>Escolha uma sugestão</h3><p>Abra o seletor de sugestões e escolha uma faixa ou playlist para carregar no player.</p></article>
-<article class="how-card"><div class="how-num">02</div><h3>Use seu próprio link</h3><p>No Spotify, abra uma faixa, playlist ou álbum, toque em Compartilhar e copie o link. Cole no campo e pressione Carregar.</p></article>
-<article class="how-card"><div class="how-num">03</div><h3>Reproduza no Spotify</h3><p>Use os controles dentro do player. Dependendo do dispositivo, conta e conteúdo, o Spotify pode solicitar login ou abrir o aplicativo.</p></article>
-</div><div class="notice"><strong>Importante:</strong> este site usa o Spotify Embed oficial. Não solicita sua senha, não acessa sua conta e não controla diretamente a reprodução. A disponibilidade de faixas, prévias e controles depende do Spotify, da região e do tipo de conta.</div></div></section>
-<section class="section light" id="duvidas"><div class="wrap"><div class="section-head"><div class="kicker">Perguntas frequentes</div><h2>Dúvidas rápidas</h2></div><div class="faq">
-<details><summary>Preciso conectar minha conta Spotify?</summary><p>Não para abrir esta página ou carregar o player. Para algumas funções de reprodução, o próprio Spotify pode pedir que você entre na sua conta.</p></details>
-<details><summary>Preciso ter Spotify Premium?</summary><p>O embed pode ser exibido sem Premium, mas os recursos de reprodução e controle podem variar conforme a conta, o dispositivo e as regras atuais do Spotify.</p></details>
-<details><summary>Posso colocar minha própria playlist?</summary><p>Sim. Copie o link de compartilhamento de uma playlist pública no Spotify e cole no campo acima. Playlists privadas podem não funcionar para visitantes.</p></details>
-<details><summary>Por que uma música não toca?</summary><p>Alguns conteúdos podem não estar disponíveis para reprodução incorporada, na sua região ou para o tipo de conta utilizado. Tente abrir o conteúdo diretamente no Spotify.</p></details>
-</div></div></section>
+<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><div class="eyebrow"><i></i> SOM EM OUTRA DIMENSÃO</div><h1>Entre no <span>universo</span> do som.</h1><p>Descubra novos artistas, encontre suas próximas faixas favoritas e reproduza tudo em uma experiência musical imersiva.</p><div class="hero-actions"><a class="btn" href="#buscar">Explorar músicas ↓</a><a class="btn ghost" href="#sobre">Conheça o Vortex</a></div><div class="hero-caption">BUSCA • STREAMING • DESCOBERTA MUSICAL</div></div>
+<div class="scene" id="scene"><div class="orbital"></div><div class="core" id="core"><div class="core-face"></div><div class="core-content"><div class="core-top">VORTEX MUSIC / 001</div><div class="core-disc"></div><div class="core-bottom">FEEL<br>THE SOUND.<small>LET THE MUSIC MOVE YOU</small></div></div></div><div class="float-chip chip-a">✦ SOUND EXPERIENCE</div><div class="float-chip chip-b">◉ DISCOVER SOMETHING NEW</div><div class="wave"><i></i><i></i><i></i><i></i><i></i></div></div></div></section>
+<section class="section" id="buscar"><div class="wrap"><div class="section-head"><div class="kicker">CATÁLOGO AUDIUS</div><h2>Qual é a vibe de hoje?</h2><p>Pesquise músicas e artistas. Os resultados aparecem aqui mesmo, sem sair do VortexMusic.</p></div>
+<div class="glass search-panel" id="searchPanel"><div class="search-box"><svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="query" type="search" placeholder="Busque por música, artista ou gênero..." autocomplete="off"></div><button class="btn" id="searchBtn">Buscar músicas</button><div class="search-tools"><span>Resultados do catálogo aberto Audius</span><label>Ordenar por <select id="sort"><option value="relevant">Relevância</option><option value="popular">Popularidade</option><option value="recent">Mais recentes</option></select></label></div></div>
+<div class="status" id="status" role="status" aria-live="polite">Carregando músicas em destaque…</div><div class="results-head"><h3 id="resultTitle">Em destaque</h3><span id="resultCount"></span></div><div class="results" id="results"><div class="empty">Carregando catálogo…</div></div></div></section>
+<section class="section player-section" id="player"><div class="wrap"><div class="section-head"><div class="kicker">SEU PLAYER</div><h2>O som não para.</h2><p>Reprodução integrada no navegador. Escolha uma faixa nos resultados para começar.</p></div>
+<div class="glass player-shell"><img class="now-cover" id="nowCover" alt="Capa da faixa" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23263a2a'/%3E%3Ccircle cx='50' cy='50' r='29' fill='none' stroke='%23aaff83' stroke-width='2'/%3E%3C/svg%3E"><div class="now-meta"><div class="now-title" id="nowTitle">Nenhuma faixa selecionada</div><div class="now-artist" id="nowArtist">Escolha uma música para começar</div><div class="timeline"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="100" value="0" aria-label="Progresso da música"><span id="duration">0:00</span></div></div><div class="controls"><button class="control" id="prev" aria-label="Faixa anterior">⏮</button><button class="control main" id="toggle" aria-label="Reproduzir">▶</button><button class="control" id="next" aria-label="Próxima faixa">⏭</button></div></div>
+<div class="download-options"><label for="downloadFormat">Download:</label><select id="downloadFormat"><option value="mp3">MP3 (arquivo disponibilizado)</option><option value="original">Arquivo original</option></select><button id="downloadBtn" disabled>↓ Baixar faixa atual</button><span class="player-note" id="downloadNote">Downloads aparecem apenas para faixas liberadas pelo artista no Audius.</span></div>
+<audio id="audio" preload="none" crossorigin="anonymous"></audio></div></section>
+<section class="section" id="sobre"><div class="wrap"><div class="section-head"><div class="kicker">A EXPERIÊNCIA</div><h2>Feito para sentir cada batida.</h2><p>Uma interface que acompanha sua jornada, com profundidade visual e música integrada.</p></div><div class="info-grid"><article class="info-card"><div class="info-num">01</div><b>Busca integrada</b><p>Pesquise faixas e artistas no catálogo Audius sem abrir outra página ou aplicativo.</p></article><article class="info-card"><div class="info-num">02</div><b>Player próprio</b><p>Ouça diretamente no navegador, controle a reprodução e acompanhe o progresso da faixa.</p></article><article class="info-card"><div class="info-num">03</div><b>Downloads autorizados</b><p>Baixe somente faixas que disponibilizam download. A qualidade depende do arquivo original fornecido.</p></article></div></div></section>
 </main>
-<section class="credits section light" id="creditos"><div class="wrap credit-row"><span><strong>VICTOR MUSIC</strong> · Música em um só lugar.</span><span>Criado por <strong>Victor</strong>.</span></div></section>
-<footer><div class="wrap footer-row"><span>Spotify é uma marca da Spotify AB.</span><span>Este projeto independente não é afiliado nem endossado pelo Spotify.</span></div></footer>
+<section class="credits" id="creditos"><div class="wrap credit-row"><span><strong>VORTEXMUSIC</strong> · Descubra seu próximo som.</span><span>Projeto criado por <strong>Victor</strong>.</span></div></section><footer class="footer"><div class="wrap">Música fornecida pelo catálogo Audius. Disponibilidade de reprodução e download definida pelos artistas e pela plataforma.</div></footer>
 <script>
-const menu=document.getElementById('menu');
-const links=document.getElementById('links');
-menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'✕':'☰'});
-links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='☰'}));
-
-const searchInput=document.getElementById('musicSearch');
-function searchSpotify(){const query=searchInput.value.trim();if(!query){searchInput.focus();return}window.open('https://open.spotify.com/search/'+encodeURIComponent(query),'_blank','noopener,noreferrer')}
-document.getElementById('searchButton').addEventListener('click',searchSpotify);
-searchInput.addEventListener('keydown',event=>{if(event.key==='Enter')searchSpotify()});
-const preset=document.getElementById('preset');
-const spotifyLink=document.getElementById('spotifyLink');
-const embed=document.getElementById('spotifyEmbed');
-const embedWrap=document.getElementById('embedWrap');
-const message=document.getElementById('playerMessage');
-const embedTitle=document.getElementById('embedTitle');
-function loadSpotifyResource(resource,label){
-  const parts=resource.split('/');
-  const type=parts[0],id=parts[1];
-  if(!['track','playlist','album'].includes(type)||!id||!/^[A-Za-z0-9]{10,40}$/.test(id)){
-    message.textContent='Link inválido. Use um link público de faixa, playlist ou álbum do Spotify.';
-    return;
-  }
-  embed.src='https://open.spotify.com/embed/'+type+'/'+id+'?utm_source=generator&theme=0';
-  const isTrack=type==='track';
-  embedWrap.classList.toggle('track',isTrack);
-  embedWrap.style.minHeight=isTrack?'152px':'352px';
-  embed.height=isTrack?'152':'352';
-  embedTitle.textContent=label||({track:'Faixa selecionada',playlist:'Playlist selecionada',album:'Álbum selecionado'}[type]);
-  message.textContent='Player atualizado. Use os controles do Spotify para reproduzir.';
-  spotifyLink.value='';
-}
-preset.addEventListener('change',()=>loadSpotifyResource(preset.value,preset.options[preset.selectedIndex].text));
-document.getElementById('loadLink').addEventListener('click',()=>{
-  const raw=spotifyLink.value.trim();
-  let url;
-  try{url=new URL(raw)}catch{message.textContent='Cole um link válido do Spotify.';return}
-  if(url.hostname!=='open.spotify.com'&&!url.hostname.endsWith('.spotify.com')){
-    message.textContent='O endereço precisa ser do domínio open.spotify.com.';
-    return;
-  }
-  const match=url.pathname.match(/^\/(track|playlist|album)\/([A-Za-z0-9]{10,40})\/?$/);
-  if(!match){message.textContent='Não reconheci o link. Cole o endereço de uma faixa, playlist ou álbum público.';return}
-  preset.value='';
-  loadSpotifyResource(match[1]+'/'+match[2]);
-});
-spotifyLink.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('loadLink').click()});
-
-const cursorGlow=document.getElementById('cursorGlow');
-const finePointer=window.matchMedia('(pointer:fine)').matches;
-if(finePointer&&!reducedMotion.matches){
- let glowX=0,glowY=0,drawX=0,drawY=0,frame=0;
- window.addEventListener('pointermove',event=>{glowX=event.clientX;glowY=event.clientY;document.body.classList.add('cursor-active');if(!frame)frame=requestAnimationFrame(updateGlow)});
- window.addEventListener('pointerleave',()=>document.body.classList.remove('cursor-active'));
- function updateGlow(){drawX+=(glowX-drawX)*.18;drawY+=(glowY-drawY)*.18;cursorGlow.style.left=drawX+'px';cursorGlow.style.top=drawY+'px';if(Math.abs(glowX-drawX)+Math.abs(glowY-drawY)>.5)frame=requestAnimationFrame(updateGlow);else frame=0}
-}
-const card=document.getElementById('albumCard');
-const stage=document.getElementById('artStage');
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-if(!reducedMotion.matches&&window.matchMedia('(pointer:fine)').matches){
-  stage.addEventListener('pointermove',event=>{
-    const rect=card.getBoundingClientRect();
-    const x=(event.clientX-rect.left)/rect.width-.5;
-    const y=(event.clientY-rect.top)/rect.height-.5;
-    card.style.transform='rotateX('+(-y*13)+'deg) rotateY('+(x*16)+'deg) translateY(-3px)';
-  });
-  stage.addEventListener('pointerleave',()=>{card.style.transform='rotateX(0deg) rotateY(0deg) translateY(0)'});
-}
-</script>
-</body>
-</html>
+const API='https://api.audius.co/v1';
+const API_KEY='0xf8acf9214dec9cdaae8a9d0710eba575df5878e0';
+const appName='VortexMusic';
+const $=id=>document.getElementById(id);
+const audio=$('audio');let tracks=[],current=-1,searchOffset=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function imageFor(t){return t.artwork?.['480x480']||t.artwork?.['150x150']||t.user?.profile_picture?.['480x480']||''}
+function duration(s){if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+async function api(path,params={}){const u=new URL(API+path);Object.entries({...params,app_name:appName}).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')u.searchParams.set(k,v)});const r=await fetch(u,{headers:{'x-api-key':API_KEY}});if(!r.ok)throw new Error('Audius respondeu com HTTP '+r.status);return r.json()}
+function setStatus(s){$('status').textContent=s}
+function render(list,title){$('resultTitle').textContent=title;$('resultCount').textContent=list.length+' faixas';$('results').innerHTML=list.length?list.map((t,i)=>{const cover=imageFor(t);return '<article class="track-card"><img class="cover" loading="lazy" src="'+esc(cover)+'" alt="Capa de '+esc(t.title)+'"><div class="track-title" title="'+esc(t.title)+'">'+esc(t.title||'Faixa sem título')+'</div><div class="track-artist">'+esc(t.user?.name||'Artista Audius')+' · '+duration(t.duration)+'</div><div class="track-actions"><button class="play-small" data-play="'+i+'" aria-label="Reproduzir '+esc(t.title)+'">▶</button><button class="download-small" data-download="'+i+'" '+(t.is_downloadable?'':'disabled')+' aria-label="Baixar '+esc(t.title)+'">↓</button></div></article>'}).join(''):'<div class="empty">Nenhuma faixa encontrada. Tente outro nome ou artista.</div>'}
+function streamUrl(t){return API+'/tracks/'+encodeURIComponent(t.id)+'/stream?api_key='+encodeURIComponent(API_KEY)}
+function playAt(i){if(i<0||i>=tracks.length)return;current=i;const t=tracks[i];audio.src=streamUrl(t);audio.play().then(()=>setStatus('Reproduzindo: '+t.title)).catch(()=>setStatus('Não foi possível iniciar esta faixa. Tente outra música.'));$('nowTitle').textContent=t.title||'Faixa sem título';$('nowArtist').textContent=t.user?.name||'Artista Audius';$('nowCover').src=imageFor(t)||$('nowCover').src;$('downloadBtn').disabled=!t.is_downloadable;$('downloadNote').textContent=t.is_downloadable?'Download liberado pelo artista.':'Esta faixa não está marcada como disponível para download.';$('toggle').textContent='Ⅱ';}
+async function search(q,sort='relevant',offset=0){$('searchPanel').classList.add('loading');setStatus('Buscando no catálogo Audius…');try{const res=await api('/tracks/search',{query:q,sort_method:sort,limit:20,offset,only_downloadable:'false'});tracks=res.data||[];searchOffset=offset;render(tracks,q?'Resultados para “'+q+'”':'Em destaque');setStatus(tracks.length?'Selecione uma faixa para reproduzir.':'Nenhum resultado encontrado.');}catch(e){setStatus('Falha ao consultar o Audius: '+e.message);$('results').innerHTML='<div class="empty">Não foi possível carregar as músicas agora. Tente novamente em instantes.</div>'}finally{$('searchPanel').classList.remove('loading')}}
+$('searchBtn').addEventListener('click',()=>search($('query').value.trim(),$('sort').value));
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search($('query').value.trim(),$('sort').value)});
+$('sort').addEventListener('change',()=>search($('query').value.trim(),$('sort').value));
+$('results').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-download]');if(p)playAt(Number(p.dataset.play));if(d)downloadTrack(tracks[Number(d.dataset.download)])});
+$('toggle').addEventListener('click',()=>{if(!audio.src){setStatus('Escolha uma música nos resultados primeiro.');return}if(audio.paused)audio.play();else audio.pause()});
+audio.addEventListener('play',()=>$('toggle').textContent='Ⅱ');audio.addEventListener('pause',()=>$('toggle').textContent='▶');
+audio.addEventListener('timeupdate',()=>{if(!audio.duration)return;$('seek').value=audio.currentTime/audio.duration*100;$('currentTime').textContent=duration(audio.currentTime);$('duration').textContent=duration(audio.duration)});
+$('seek').addEventListener('input',()=>{if(audio.duration)audio.currentTime=Number($('seek').value)/100*audio.duration});
+$('next').addEventListener('click',()=>playAt((current+1)%tracks.length));$('prev').addEventListener('click',()=>playAt((current-1+tracks.length)%tracks.length));audio.addEventListener('ended',()=>{if(tracks.length)playAt((current+1)%tracks.length)});
+async function downloadTrack(t){if(!t?.is_downloadable){setStatus('O artista não liberou o download desta faixa.');return}const btn=$('downloadBtn');btn.disabled=true;setStatus('Preparando download…');try{const kind=$('downloadFormat').value;const url=API+'/tracks/'+encodeURIComponent(t.id)+'/download?api_key='+encodeURIComponent(API_KEY)+(kind==='original'?'&original=true':'');const r=await fetch(url,{headers:{'x-api-key':API_KEY}});if(!r.ok)throw new Error('Download indisponível (HTTP '+r.status+').');const blob=await r.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download=(t.title||'vortexmusic-track').replace(/[\\/:*?"<>|]/g,'_')+(blob.type.includes('mpeg')?'.mp3':'.audio');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);setStatus('Download iniciado.');}catch(e){setStatus('Não foi possível baixar: '+e.message)}finally{btn.disabled=!t.is_downloadable}}
+$('downloadBtn').addEventListener('click',()=>{if(current>=0)downloadTrack(tracks[current])});
+$('menu').addEventListener('click',()=>{$('nav').style.display=$('nav').style.display==='flex'?'none':'flex';$('nav').style.cssText='display:flex;position:absolute;top:70px;left:14px;right:14px;padding:16px;flex-direction:column;background:#172019;border:1px solid #ffffff22;border-radius:16px'});
+$('nav').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>$('nav').removeAttribute('style')));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduced){const core=$('core'),scene=$('scene');scene.addEventListener('pointermove',e=>{if(!matchMedia('(pointer:fine)').matches)return;const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;core.style.transform='rotateY('+(x*25-20)+'deg) rotateX('+(-y*16+8)+'deg)'});scene.addEventListener('pointerleave',()=>core.style.transform='rotateY(-20deg) rotateX(8deg)')}
+let scrollTick=false;function updateScroll(){const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;document.documentElement.style.setProperty('--scroll',p.toFixed(3));document.body.classList.toggle('scrolled-light',p>.26&&p<.76);scrollTick=false}addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(updateScroll);scrollTick=true}},{passive:true});updateScroll();
+search('', 'popular').then(()=>{});
+</script></body></html>
