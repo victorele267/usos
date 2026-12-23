@@ -196,7 +196,7 @@ module.exports = async function handler(req, res) {
               ? posted
               : posted?.url || posted?.streaming_url || posted?.signedUrl;
             if (typeof stream === 'string' && /^https:\/\//i.test(stream)) {
-              return res.status(200).json({ url: stream });
+              return await sendStream(stream);
             }
             lastError = new Error('Audiomack POST não retornou uma URL de áudio.');
           } catch (error) {
@@ -211,7 +211,7 @@ module.exports = async function handler(req, res) {
               hq,
               section
             }, browserHeaders);
-            if (data.signedUrl) return res.status(200).json({ url: data.signedUrl });
+            if (data.signedUrl) return await sendStream(data.signedUrl);
             lastError = new Error('Audiomack não retornou uma URL assinada.');
           } catch (error) {
             lastError = error;
