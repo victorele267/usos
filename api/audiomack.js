@@ -82,6 +82,7 @@ async function audiomackPost(path, params, extraHeaders = {}) {
     body
   });
   const text = await response.text();
+  console.warn('Audiomack POST result:', JSON.stringify({ status: response.status, contentType: response.headers.get('content-type'), bodyLength: text.length, isUrl: text.trim().startsWith('https://') }));
   if (!response.ok) {
     const error = new Error('Audiomack POST respondeu HTTP ' + response.status + ': ' + text.slice(0, 180));
     error.status = response.status;
@@ -112,6 +113,8 @@ module.exports = async function handler(req, res) {
         sort: 'popular'
       });
       const results = Array.isArray(data.results) ? data.results : [];
+      const wanted = results.filter(item => String(item.title || '').toLowerCase().includes('lets go 4'));
+      if (wanted.length) console.warn('Audiomack matching search results:', JSON.stringify(wanted.map(item => ({ keys: Object.keys(item), id: item.id, idType: typeof item.id, title: item.title, slug: item.url_slug, uploader: item.uploader?.url_slug }))));
       return res.status(200).json({
         results: results.map(item => ({
           id: item.id,
@@ -130,6 +133,7 @@ module.exports = async function handler(req, res) {
     if (action === 'stream') {
       const id = String(req.query.id || '').trim();
       const trackPath = String(req.query.path || '').trim();
+      console.warn('Audiomack stream input:', JSON.stringify({ id, idType: typeof req.query.id, path: trackPath }));
       if (!/^\d+$/.test(id) && !/^[a-z0-9-]+\/song\/[a-z0-9-]+$/i.test(trackPath)) {
         return res.status(400).json({ error: 'Identificação da faixa inválida.' });
       }
