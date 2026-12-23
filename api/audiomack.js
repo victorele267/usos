@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
 
 const API_BASE = 'https://api.audiomack.com/v1';
 // Credenciais públicas incorporadas ao plugin MusicFree Audiomack fornecido pelo usuário.
@@ -102,20 +103,22 @@ module.exports = async function handler(req, res) {
 
   try {
     const sendStream = async stream => {
-      if (req.query.probe === '1') {
-        const check = await fetch(stream, {
-          headers: { Range: 'bytes=0-1', 'user-agent': 'Mozilla/5.0' }
+      if (req.query.proxy === '1') {
+        const range = req.headers.range;
+        const upstream = await fetch(stream, {
+          headers: range ? { Range: range } : {}
         });
-        return res.status(200).json({
-          url: stream,
-          probe: {
-            status: check.status,
-            contentType: check.headers.get('content-type'),
-            allowOrigin: check.headers.get('access-control-allow-origin'),
-            contentRange: check.headers.get('content-range'),
-            acceptRanges: check.headers.get('accept-ranges')
-          }
-        });
+        res.status(upstream.status);
+        for (const name of ['content-type', 'content-length', 'content-range', 'last-modified', 'etag']) {
+          const value = upstream.headers.get(name);
+          if (value) res.setHeader(name, value);
+        }
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        if (!upstream.body) return res.end();
+        Readable.fromWeb(upstream.body).pipe(res);
+        return;
       }
       return res.status(200).json({ url: stream });
     };
@@ -131,8 +134,6 @@ module.exports = async function handler(req, res) {
         sort: 'popular'
       });
       const results = Array.isArray(data.results) ? data.results : [];
-      const wanted = results.filter(item => String(item.title || '').toLowerCase().includes('lets go 4'));
-      if (wanted.length) console.warn('Audiomack matching search results:', JSON.stringify(wanted.map(item => ({ keys: Object.keys(item), id: item.id, idType: typeof item.id, title: item.title, slug: item.url_slug, uploader: item.uploader?.url_slug }))));
       return res.status(200).json({
         results: results.map(item => ({
           id: item.id,
@@ -151,7 +152,6 @@ module.exports = async function handler(req, res) {
     if (action === 'stream') {
       const id = String(req.query.id || '').trim();
       const trackPath = String(req.query.path || '').trim();
-      console.warn('Audiomack stream input:', JSON.stringify({ id, idType: typeof req.query.id, path: trackPath }));
       if (!/^\d+$/.test(id) && !/^[a-z0-9-]+\/song\/[a-z0-9-]+$/i.test(trackPath)) {
         return res.status(400).json({ error: 'Identificação da faixa inválida.' });
       }
@@ -178,9 +178,8 @@ module.exports = async function handler(req, res) {
           const legacyData = await legacyResponse.json().catch(() => ({}));
           const stream = legacyData.url || legacyData.streaming_url;
           if (legacyResponse.ok && typeof stream === 'string' && /^https:\/\//i.test(stream)) {
-            return res.status(200).json({ url: stream });
+            return await sendStream(stream);
           }
-          console.warn('Audiomack legacy resolver returned no stream:', JSON.stringify({ status: legacyResponse.status, keys: Object.keys(legacyData || {}), error: legacyData?.error || null, message: legacyData?.message || null, id: legacyData?.id || null, title: legacyData?.title || null, artist: legacyData?.artist || null, path: trackPath }));
         } catch (error) {
           console.warn('Audiomack legacy resolver failed:', error.message);
         }
