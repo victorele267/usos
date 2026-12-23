@@ -105,7 +105,26 @@ async function loadLyrics(t){
   lyricWords.sort((a,b)=>a.time-b.time);
   syncLyrics();
  }catch(e){
-  if(requestId===lyricsRequestId)clearLyrics(e.message||'Não foi possível consultar as letras agora.');
+  if(requestId!==lyricsRequestId)return;
+  try{
+   const artist=t.artist||t.user?.name||'';
+   const p=new URLSearchParams({track_name:t.title||'',artist_name:artist,duration:String(Math.round(Number(t.duration)||0))});
+   let fallback=await fetch('https://lrclib.net/api/get?'+p.toString());
+   let data=fallback.ok?await fallback.json():null;
+   if(!data?.syncedLyrics){
+    fallback=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent((t.title||'')+' '+artist));
+    if(fallback.ok){const matches=await fallback.json();data=Array.isArray(matches)?matches.find(x=>x.syncedLyrics):null}
+   }
+   if(requestId!==lyricsRequestId)return;
+   lyricRows=parseLrc(data?.syncedLyrics).map((x,i)=>({...x,index:i,words:[]}));
+   if(!lyricRows.length)throw new Error('Não encontrei letra sincronizada para esta faixa.');
+   $('lyricsSource').textContent='LRCLIB · alternativa (Musixmatch indisponível)';
+   $('lyricsLines').innerHTML=lyricRows.map((line,i)=>'<div class="lyric-line" data-lyric="'+i+'">'+esc(line.text)+'</div>').join('');
+   lyricLineEls=Array.from(document.querySelectorAll('.lyric-line'));
+   syncLyrics();
+  }catch(fallbackError){
+   if(requestId===lyricsRequestId)clearLyrics(fallbackError.message||'Não foi possível consultar as letras agora.');
+  }
  }
 }
 function syncLyrics(){
