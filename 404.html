@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b0a">
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>404 — Página não encontrada | VortexMusic</title>
+<style>
+:root{color-scheme:dark;--lime:#aaff83;--muted:#9ba99e}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100vh;overflow:hidden;background:#080b09;color:#f4f8f3;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
+body:before,body:after{content:"";position:fixed;width:55vw;height:55vw;max-width:680px;max-height:680px;border-radius:50%;filter:blur(100px);opacity:.18;pointer-events:none}
+body:before{background:#67ed85;left:-24vw;top:-22vw}
+body:after{background:#9d72ff;right:-25vw;bottom:-30vw}
+main{width:min(100%,620px);position:relative;text-align:center;padding:clamp(28px,6vw,58px);border:1px solid #ffffff18;border-radius:32px;background:linear-gradient(145deg,#18231bce,#0d130fdb);backdrop-filter:blur(24px);box-shadow:0 35px 100px #0008,inset 0 1px #ffffff12;animation:appear .8s cubic-bezier(.2,.8,.2,1) both}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:900;letter-spacing:-.04em;color:#eaffdf;text-decoration:none}
+.brand img{width:34px;height:34px;filter:drop-shadow(0 0 15px #aaff8355)}
+.visual{width:150px;height:150px;margin:34px auto 24px;position:relative;display:grid;place-items:center}
+.ring{position:absolute;inset:5px;border:1px solid #baff9b40;border-radius:50%;animation:spin 18s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;border:1px solid #baff9b24;border-radius:50%;inset:14px}
+.ring:after{inset:29px}
+.disc{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#101811 0 3px,#405d43 4px 5px);border:1px solid #d8ffc477;box-shadow:0 0 45px #9dff7225,inset 0 0 20px #0008;animation:float 4s ease-in-out infinite}
+.disc span{font-size:39px;font-weight:950;letter-spacing:-.12em;color:var(--lime);text-shadow:0 0 25px #aaff8390;transform:translateX(-2px)}
+.code{font-size:clamp(68px,15vw,112px);line-height:.9;font-weight:950;letter-spacing:-.095em;color:transparent;background:linear-gradient(120deg,#e5ffd3,#83ed9b 55%,#b8a2ff);background-clip:text;margin:0}
+h1{font-size:clamp(21px,4vw,28px);letter-spacing:-.045em;margin:22px 0 9px}
+p{margin:0 auto;color:var(--muted);font-size:14px;line-height:1.75;max-width:390px}
+.actions{display:flex;justify-content:center;gap:11px;flex-wrap:wrap;margin-top:29px}
+.actions a,.actions button{min-height:46px;padding:0 20px;border-radius:999px;font:800 13px inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.primary{border:0;color:#102015;background:linear-gradient(120deg,#d5ffb8,#70e68b);box-shadow:0 9px 28px #86f18a25}
+.secondary{border:1px solid #ffffff25;color:#eaf3e9;background:#ffffff08}
+.actions a:hover,.actions button:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0005}
+.path{margin-top:27px;font:11px ui-monospace,SFMono-Regular,monospace;color:#738178;overflow-wrap:anywhere}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes appear{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){main{padding:30px 22px;border-radius:25px}.visual{width:128px;height:128px}.disc{width:78px;height:78px}.actions{flex-direction:column}.actions a,.actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/" aria-label="VortexMusic — página inicial"><img src="/favicon.svg" alt="">VORTEXMUSIC</a>
+<div class="visual" aria-hidden="true"><div class="ring"></div><div class="disc"><span>V</span></div></div>
+<div class="code">404</div>
+<h1>Esse som não foi encontrado.</h1>
+<p>A página que você tentou acessar não existe ou foi movida. Mas a música continua por aqui.</p>
+<div class="actions">
+<a class="primary" href="/">Voltar para o início</a>
+<button class="secondary" type="button" onclick="if(history.length>1)history.back();else location.href='/'">Voltar à página anterior</button>
+</div>
+<div class="path" id="requested-path"></div>
+</main>
+<script>document.getElementById('requested-path').textContent=location.pathname.length>1?'Endereço solicitado: '+location.pathname:'';</script>
+</body>
+</html>
