@@ -117,7 +117,7 @@ module.exports = async function handler(req, res) {
           }
         });
       }
-      return await sendStream(stream);
+      return res.status(200).json({ url: stream });
     };
     const action = String(req.query.action || 'search');
     if (action === 'search') {
