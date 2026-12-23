@@ -2,10 +2,6 @@ const crypto = require('node:crypto');
 const { Readable } = require('node:stream');
 
 const API_BASE = 'https://api.audiomack.com/v1';
-// Credenciais públicas incorporadas ao plugin MusicFree Audiomack fornecido pelo usuário.
-// Podem deixar de funcionar se o Audiomack revogar ou limitar esse cliente.
-const PUBLIC_CONSUMER_KEY = 'audiomack-js';
-const PUBLIC_CONSUMER_SECRET = 'f3ac5b086f3eab260520d8e3049561e6';
 
 function encode(value) {
   return encodeURIComponent(String(value))
@@ -15,7 +11,7 @@ function encode(value) {
 function makeOAuthParams(extra = {}) {
   return {
     ...extra,
-    oauth_consumer_key: process.env.AUDIOMACK_CONSUMER_KEY || PUBLIC_CONSUMER_KEY,
+    oauth_consumer_key: process.env.AUDIOMACK_CONSUMER_KEY,
     oauth_nonce: crypto.randomBytes(18).toString('hex'),
     oauth_signature_method: 'HMAC-SHA1',
     oauth_timestamp: String(Math.floor(Date.now() / 1000)),
@@ -34,7 +30,7 @@ function sign(method, path, params) {
     encode(baseUrl),
     encode(normalized)
   ].join('&');
-  const key = encode(process.env.AUDIOMACK_CONSUMER_SECRET || PUBLIC_CONSUMER_SECRET) + '&';
+  const key = encode(process.env.AUDIOMACK_CONSUMER_SECRET) + '&';
   return crypto.createHmac('sha1', key).update(base).digest('base64');
 }
 
