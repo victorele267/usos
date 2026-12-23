@@ -104,7 +104,7 @@ module.exports = async function handler(req, res) {
   try {
     const sendStream = async stream => {
       if (req.query.proxy === '1') {
-        const range = req.headers.range;
+        const range = req.headers.range || String(req.query.range || '');
         const upstream = await fetch(stream, {
           headers: range ? { Range: range } : {}
         });
