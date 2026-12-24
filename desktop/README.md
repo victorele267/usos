@@ -1,28 +1,34 @@
 # VortexMusic Desktop
 
-Aplicativo desktop nativo em Rust + Slint. A interface é renderizada pelo Slint; não há Electron, Chromium, navegador embutido ou WebView.
+Aplicativo desktop nativo em Rust + Slint. Não usa Electron, Chromium, navegador embutido ou WebView.
 
-## Requisitos
+## Funcionalidades implementadas nesta etapa
 
-- Rust (stable) e Cargo
-- Dependências nativas exigidas pelo Slint na plataforma de compilação
+- Janela nativa multiplataforma.
+- Seleção de vários arquivos de áudio pelo seletor nativo do sistema.
+- Reprodução local, pausa/retomada e navegação anterior/próxima.
+- Fila em memória durante a sessão.
+- Decodificação com Rodio/Symphonia e saída de áudio via CPAL (dependência de Rodio).
+
+Formatos habilitados pelo decodificador Symphonia: MP3, FLAC, WAV, OGG, Opus, AAC e outros contêineres/codecs habilitados pela configuração.
 
 ## Executar em desenvolvimento
 
-A partir desta pasta:
+Requer Rust stable e as dependências de sistema do Slint. Na pasta `desktop/`:
 
 ```sh
 cargo run
 ```
 
-## Estado atual
+## Builds de teste
 
-- [x] Estrutura Rust independente da versão web
-- [x] Janela nativa inicial com Slint
-- [ ] Busca integrada às APIs do VortexMusic
-- [ ] Reprodução e decodificação de áudio nativas
-- [ ] Biblioteca e fila de reprodução
-- [ ] Persistência local e preferências
-- [ ] Empacotamento Windows, macOS e Linux
+O workflow **VortexMusic Desktop** compila versões release para Windows, macOS e Linux e publica os executáveis como artefatos do GitHub Actions por 14 dias. Esses artefatos são binários de teste, não instaladores assinados.
 
-A versão web e suas APIs existentes permanecem separadas. A integração será feita por serviços HTTP, sem carregar o site dentro do aplicativo.
+## Próximas etapas
+
+- Integração de busca online com as APIs do site.
+- Persistência da biblioteca e da fila.
+- Progresso, duração, seek, volume e metadados/capas.
+- Empacotadores/instaladores por plataforma (MSI/EXE, DMG/PKG, DEB/RPM/AppImage e pacotes Arch).
+
+A versão web e as APIs existentes permanecem separadas. O aplicativo consome serviços HTTP; ele não carrega o site em uma WebView.
