@@ -1,0 +1,37 @@
+name: VortexMusic Desktop
+
+on:
+  push:
+    branches: [main, vortex-native-desktop]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/vortex-desktop.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/vortex-desktop.yml"
+
+jobs:
+  check:
+    name: Cargo check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libxinerama-dev libgl1-mesa-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check desktop application
+        working-directory: desktop
+        run: cargo check
