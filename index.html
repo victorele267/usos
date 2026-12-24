@@ -167,4 +167,4 @@ if(!reduced){const core=$('core'),scene=$('scene');scene.addEventListener('point
 addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')},{passive:true});
 let scrollTick=false;function updateScroll(){const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;document.documentElement.style.setProperty('--scroll',p.toFixed(3));document.documentElement.style.setProperty('--light',Math.max(0,Math.min(1,(p-.08)/.62)).toFixed(3));scrollTick=false}addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(updateScroll);scrollTick=true}},{passive:true});updateScroll();
 search('', 'popular').then(()=>{});
-</script></body></html>
+</script><script src="/visit-tracker.js" defer></script></body></html>
