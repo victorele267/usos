@@ -1,6 +1,14 @@
 import { Button, LineEdit } from "std-widgets.slint";
 
 export component MainWindow inherits Window {
+    callback open-files();
+    callback toggle-play();
+    callback next-track();
+    callback previous-track();
+    in-out property <string> now-playing: "Nenhuma música reproduzindo";
+    in-out property <bool> playing: false;
+    in-out property <[string]> queue-items: [];
+
     title: "VortexMusic";
     preferred-width: 1120px;
     preferred-height: 760px;
@@ -10,128 +18,64 @@ export component MainWindow inherits Window {
 
     VerticalLayout {
         spacing: 0px;
-
         Rectangle {
             height: 68px;
             background: #101711;
             HorizontalLayout {
-                padding-left: 24px;
-                padding-right: 24px;
-                spacing: 18px;
-                alignment: center;
-
-                Text {
-                    text: "Vortex";
-                    color: #a4f477;
-                    font-size: 25px;
-                    font-weight: 700;
-                }
-                Text {
-                    text: "MUSIC";
-                    color: #f0f5ef;
-                    font-size: 16px;
-                    font-weight: 700;
-                }
+                padding-left: 24px; padding-right: 24px; spacing: 18px; alignment: center;
+                Text { text: "Vortex"; color: #a4f477; font-size: 25px; font-weight: 700; }
+                Text { text: "MUSIC"; color: #f0f5ef; font-size: 16px; font-weight: 700; }
                 Rectangle { width: 20px; background: transparent; }
-                LineEdit {
-                    placeholder-text: "Buscar músicas, artistas e álbuns";
-                    width: 380px;
-                }
+                LineEdit { placeholder-text: "Busca online será integrada depois"; width: 380px; enabled: false; }
+                Rectangle { background: transparent; }
+                Button { text: "＋ Adicionar músicas"; clicked => { root.open-files(); } }
             }
         }
-
         HorizontalLayout {
             spacing: 0px;
-
             Rectangle {
-                width: 220px;
-                background: #0d130e;
+                width: 250px; background: #0d130e;
                 VerticalLayout {
-                    padding: 20px;
-                    spacing: 12px;
-                    Text {
-                        text: "BIBLIOTECA";
-                        color: #829184;
-                        font-size: 11px;
-                        font-weight: 700;
-                    }
-                    Button { text: "Início"; }
-                    Button { text: "Buscar"; }
-                    Button { text: "Sua biblioteca"; }
+                    padding: 20px; spacing: 12px;
+                    Text { text: "BIBLIOTECA"; color: #829184; font-size: 11px; font-weight: 700; }
+                    Text { text: "Início"; color: #a4f477; font-size: 15px; }
+                    Text { text: "Sua biblioteca"; color: #e1e9e0; font-size: 15px; }
                     Rectangle { height: 1px; background: #263329; }
-                    Text {
-                        text: "VORTEXMUSIC DESKTOP";
-                        color: #829184;
-                        font-size: 10px;
-                    }
-                    Text {
-                        text: "Aplicativo nativo em desenvolvimento";
-                        color: #aab5ab;
-                        wrap: word-wrap;
-                        font-size: 12px;
+                    Text { text: "FILA DE REPRODUÇÃO"; color: #829184; font-size: 10px; font-weight: 700; }
+                    for item in root.queue-items: Text {
+                        text: item; color: #c0cbc1; font-size: 12px; overflow: elide;
                     }
                 }
             }
-
             Rectangle {
                 background: #090d0a;
                 VerticalLayout {
-                    padding: 32px;
-                    spacing: 18px;
+                    padding: 32px; spacing: 18px;
+                    Text { text: "Sua música. Seu espaço."; color: #f2f7f1; font-size: 30px; font-weight: 700; }
+                    Text { text: "Player desktop nativo"; color: #a4f477; font-size: 16px; }
                     Text {
-                        text: "Sua música. Seu espaço.";
-                        color: #f2f7f1;
-                        font-size: 30px;
-                        font-weight: 700;
-                    }
-                    Text {
-                        text: "VortexMusic para desktop";
-                        color: #a4f477;
-                        font-size: 16px;
-                    }
-                    Text {
-                        text: "Esta é a base da versão desktop nativa. A interface será construída em Rust e Slint, sem Electron, navegador embutido ou WebView.";
-                        color: #aab5ab;
-                        font-size: 14px;
-                        wrap: word-wrap;
+                        text: "Adicione arquivos de áudio do computador. A reprodução e a decodificação acontecem localmente, sem navegador embutido ou WebView.";
+                        color: #aab5ab; font-size: 14px; wrap: word-wrap;
                     }
                     Rectangle { height: 1px; background: #263329; }
-                    Text {
-                        text: "Próximas etapas";
-                        color: #f2f7f1;
-                        font-size: 18px;
-                        font-weight: 700;
-                    }
-                    Text {
-                        text: "1. Integrar a busca e os serviços existentes do VortexMusic.\n2. Implementar reprodução de áudio nativa.\n3. Adicionar biblioteca, fila e controles do player.\n4. Preparar instaladores para Windows, macOS e Linux.";
-                        color: #c0cbc1;
-                        font-size: 14px;
-                        wrap: word-wrap;
-                    }
+                    Text { text: "Formatos"; color: #f2f7f1; font-size: 18px; font-weight: 700; }
+                    Text { text: "MP3, FLAC, WAV, OGG, Opus, M4A e AAC, conforme suporte do decodificador."; color: #c0cbc1; font-size: 14px; wrap: word-wrap; }
                 }
             }
         }
-
         Rectangle {
-            height: 86px;
-            background: #111812;
+            height: 92px; background: #111812;
             HorizontalLayout {
-                padding-left: 24px;
-                padding-right: 24px;
-                spacing: 16px;
-                alignment: center;
-                Text {
-                    text: "Nenhuma música reproduzindo";
-                    color: #e9f0e8;
-                    font-size: 13px;
+                padding-left: 24px; padding-right: 24px; spacing: 16px; alignment: center;
+                VerticalLayout {
+                    spacing: 4px;
+                    Text { text: root.now-playing; color: #e9f0e8; font-size: 13px; overflow: elide; }
+                    Text { text: root.playing ? "REPRODUZINDO" : "PAUSADO"; color: #a4f477; font-size: 10px; }
                 }
                 Rectangle { background: transparent; }
-                Text {
-                    text: "PLAYER NATIVO";
-                    color: #a4f477;
-                    font-size: 11px;
-                    font-weight: 700;
-                }
+                Button { text: "⏮"; clicked => { root.previous-track(); } }
+                Button { text: root.playing ? "Ⅱ" : "▶"; clicked => { root.toggle-play(); } }
+                Button { text: "⏭"; clicked => { root.next-track(); } }
             }
         }
     }
