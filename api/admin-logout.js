@@ -1,4 +1,4 @@
-const { sameOrigin, secureHeaders } = require('./_admin-security');
+const { sameOrigin, secureHeaders } = require('../lib/admin-security');
 
 module.exports = function handler(req, res) {
   secureHeaders(res);
