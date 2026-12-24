@@ -36,8 +36,10 @@ module.exports = async function handler(req, res) {
     if (page.startsWith('/admin')) return res.status(204).end();
     const ua = String(req.headers['user-agent'] || '').slice(0, 500);
     const ip = String(clientIp(req)).slice(0, 64);
+    const city = await locateIp(ip);
     const visit = {
       ip,
+      city,
       timestamp: new Date().toISOString(),
       system: detectSystem(ua),
       userAgent: ua,
