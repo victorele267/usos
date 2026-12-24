@@ -1,5 +1,19 @@
 const { redis, clientIp, secureHeaders } = require('../lib/admin-security');
 
+async function locateIp(ip) {
+  if (!ip || ip === 'unknown' || /^(127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(ip) || ip === '::1') return '';
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1800);
+    const response = await fetch('https://ipwho.is/' + encodeURIComponent(ip), { signal: controller.signal, headers: { Accept: 'application/json' } });
+    clearTimeout(timeout);
+    if (!response.ok) return '';
+    const data = await response.json();
+    if (!data.success) return '';
+    return [data.city, data.region, data.country].filter(Boolean).join(', ').slice(0, 160);
+  } catch { return ''; }
+}
+
 function detectSystem(ua) {
   if (/Windows NT 10\\.0/i.test(ua)) return 'Windows 10/11';
   if (/Windows/i.test(ua)) return 'Windows';
