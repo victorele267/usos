@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Admin · VortexMusic</title>
+<style>
+:root{color-scheme:dark;--bg:#090b0a;--panel:#121914;--line:#29372d;--muted:#9eaca1;--green:#9dff72}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1b2b1d 0,transparent 45%),var(--bg);color:#f4f8f4;font:14px Inter,system-ui,sans-serif;min-height:100vh}
+main{max-width:1180px;margin:auto;padding:32px 20px}.brand{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand h1{font-size:20px;margin:0}.brand span{color:var(--green)}
+.panel{background:#111813eF;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 60px #0005}.login{max-width:390px;margin:12vh auto}.login h2{margin-top:0}
+label{display:block;color:var(--muted);margin:14px 0 6px}input{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#080d09;color:white;outline:none}input:focus{border-color:var(--green)}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:#10170e;font-weight:700;cursor:pointer}button.secondary{background:#26342a;color:white;border:1px solid var(--line)}button:disabled{opacity:.6}
+.error{color:#ff9b9b;min-height:20px;margin-top:12px}.muted{color:var(--muted)}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stat{background:#0c120e;border:1px solid var(--line);border-radius:12px;padding:16px}.stat b{font-size:25px;display:block;margin-top:4px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #263129;white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:600;background:#0b100d}tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:30px}.status{font-size:12px;color:var(--muted)}
+@media(max-width:600px){main{padding:20px 12px}.panel{padding:16px}.stats{grid-template-columns:1fr 1fr}.brand{align-items:flex-start}.stats .stat:last-child{grid-column:span 2}}
+</style>
+</head>
+<body><main>
+<header class="brand"><h1><span>Vortex</span>Music <small class="muted">/ Admin</small></h1><span class="status">Área restrita</span></header>
+<section id="login" class="panel login"><h2>Entrar no painel</h2><p class="muted">Acesso exclusivo ao administrador.</p>
+<form id="login-form"><label for="username">Usuário</label><input id="username" name="username" autocomplete="username" required maxlength="80">
+<label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+<p id="login-error" class="error" role="alert"></p><button id="login-button" type="submit">Entrar</button></form></section>
+<section id="dashboard" class="hidden">
+<div class="toolbar"><div><h2 style="margin:0">Acessos ao site</h2><p class="muted" style="margin:4px 0 0">Últimos 500 registros · atualização manual</p></div><div><button id="refresh" class="secondary">Atualizar</button> <button id="logout">Sair</button></div></div>
+<div class="stats"><div class="stat"><span class="muted">Acessos registrados</span><b id="total">0</b></div><div class="stat"><span class="muted">IPs únicos</span><b id="unique">0</b></div><div class="stat"><span class="muted">Sistemas identificados</span><b id="systems">0</b></div></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>IP público</th><th>Sistema</th><th>Página</th><th>Navegador / dispositivo</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Carregando...</td></tr></tbody></table></div><p id="status" class="status" aria-live="polite"></p></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);
+function showLogin(message=''){ $('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('login-error').textContent=message; }
+function browser(ua){if(/Edg\//.test(ua))return 'Edge';if(/OPR\//.test(ua))return 'Opera';if(/Chrome\//.test(ua))return 'Chrome';if(/Firefox\//.test(ua))return 'Firefox';if(/Safari\//.test(ua))return 'Safari';return 'Outro';}
+function date(value){const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR');}
+async function load(){ $('status').textContent='Atualizando...';const r=await fetch('/api/admin-visits',{credentials:'same-origin',cache:'no-store'});if(r.status===401){showLogin('Sua sessão expirou. Entre novamente.');return;}if(!r.ok)throw new Error('Falha ao consultar registros ('+r.status+').');const data=await r.json();const visits=data.visits||[];$('total').textContent=visits.length;$('unique').textContent=new Set(visits.map(v=>v.ip)).size;$('systems').textContent=new Set(visits.map(v=>v.system)).size;const body=$('rows');body.replaceChildren();if(!visits.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='Nenhum acesso registrado ainda.';tr.append(td);body.append(tr);}for(const v of visits){const tr=document.createElement('tr');[date(v.timestamp),v.ip,v.system,v.page,browser(v.userAgent||'')+' · '+(v.userAgent||'').slice(0,90)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});body.append(tr);}$('status').textContent='Exibindo '+visits.length+' registros.';}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-button').disabled=true;$('login-error').textContent='';try{const r=await fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:$('username').value,password:$('password').value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Falha no login.');$('password').value='';$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');await load();}catch(err){$('login-error').textContent=err.message;}finally{$('login-button').disabled=false;}});
+$('refresh').addEventListener('click',()=>load().catch(e=>$('status').textContent=e.message));
+$('logout').addEventListener('click',async()=>{await fetch('/api/admin-logout',{method:'POST',credentials:'same-origin'});showLogin('Sessão encerrada.');});
+load().then(()=>{$('login').classList.add('hidden');$('dashboard').classList.remove('hidden')}).catch(()=>showLogin());
+</script></body></html>
