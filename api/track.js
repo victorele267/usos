@@ -1,7 +1,7 @@
 const { redis, clientIp, secureHeaders } = require('../lib/admin-security');
 
 async function locateIp(ip) {
-  if (!ip || ip === 'unknown' || /^(127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)/.test(ip) || ip === '::1') return '';
+  const octets = ip.split('.').map(Number);\n  const privateIp = octets.length === 4 && (octets[0] === 10 || octets[0] === 127 || (octets[0] === 192 && octets[1] === 168) || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31));\n  if (!ip || ip === 'unknown' || privateIp || ip === '::1') return '';
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 1800);
