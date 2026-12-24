@@ -167,4 +167,23 @@ if(!reduced){const core=$('core'),scene=$('scene');scene.addEventListener('point
 addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')},{passive:true});
 let scrollTick=false;function updateScroll(){const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max:0;document.documentElement.style.setProperty('--scroll',p.toFixed(3));document.documentElement.style.setProperty('--light',Math.max(0,Math.min(1,(p-.08)/.62)).toFixed(3));scrollTick=false}addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(updateScroll);scrollTick=true}},{passive:true});updateScroll();
 search('', 'popular').then(()=>{});
-</script><script src="/visit-tracker.js" defer></script></body></html>
+</script><div id="google_translate_element" hidden></div>
+<script>
+(function(){
+  const preferred=(navigator.languages&&navigator.languages[0])||navigator.language||'pt-BR';
+  const locale=preferred.toLowerCase();
+  const base=locale.split('-')[0];
+  if(base==='pt') return;
+  const supported=new Set(['en','es','fr','de','it','ja','ko','ru','zh','nl','pl','tr','ar','hi','id','vi','th','uk','sv','da','no','fi','el','he','cs','ro','hu','bg','hr','sk','sl','ms','fa','bn','ta','te','ur','sw','ca','eu','gl']);
+  const target=supported.has(base)?(base==='zh'?(locale.includes('tw')||locale.includes('hk')?'zh-TW':'zh-CN'):base):'en';
+  document.cookie='googtrans=/pt/'+target+';path=/;max-age=31536000;SameSite=Lax';
+  window.googleTranslateElementInit=function(){
+    new google.translate.TranslateElement({pageLanguage:'pt',includedLanguages:target,autoDisplay:false},'google_translate_element');
+  };
+  const script=document.createElement('script');
+  script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  script.async=true;
+  document.head.appendChild(script);
+})();
+</script>
+<script src="/visit-tracker.js" defer></script></body></html>
