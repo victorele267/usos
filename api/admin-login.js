@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
     const valid = safeEqual(String(body.username || ''), username) && safeEqual(String(body.password || ''), password);
     if (!valid) return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
     await redis([['DEL', key]]);
-    res.setHeader('Set-Cookie', 'vortex_admin=' + createSession(username) + '; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=28800');
+    res.setHeader('Set-Cookie', 'vortex_admin=' + createSession(username) + '; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800');
     return res.status(200).json({ success: true });
   } catch (error) {
     console.error('Falha no login administrativo:', error.message);
