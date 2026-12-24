@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
     const counts = await redis([['INCR', key], ['EXPIRE', key, '900']]);
     if (Number(counts[0]) > 8) return res.status(429).json({ error: 'Muitas tentativas. Aguarde 15 minutos.' });
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const valid = safeEqual(String(body.username || ''), username) && safeEqual(String(body.password || ''), password);
+    const inputUser = String(body.username || '');\n    const inputPass = String(body.password || '');\n    if (inputUser.length > 80 || inputPass.length > 200) return res.status(400).json({ error: 'Dados de login inválidos.' });\n    const valid = safeEqual(inputUser, username) && safeEqual(inputPass, password);
     if (!valid) return res.status(401).json({ error: 'Usuário ou senha incorretos.' });
     await redis([['DEL', key]]);
     res.setHeader('Set-Cookie', 'vortex_admin=' + createSession(username) + '; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800');
