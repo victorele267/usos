@@ -1,4 +1,4 @@
-const { redis, safeEqual, createSession, clientIp, sameOrigin, secureHeaders } = require('./_admin-security');
+const { redis, safeEqual, createSession, clientIp, sameOrigin, secureHeaders } = require('../lib/admin-security');
 
 module.exports = async function handler(req, res) {
   secureHeaders(res);
