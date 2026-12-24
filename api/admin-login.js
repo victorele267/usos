@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
   try {
     const username = process.env.ADMIN_USERNAME || '';
     const password = process.env.ADMIN_PASSWORD || '';
-    if (!username || !password || password.length < 14) {
+    if (!username || !password || password.length < 8) {
       return res.status(503).json({ error: 'Credenciais administrativas não configuradas corretamente.' });
     }
 
