@@ -1,4 +1,4 @@
-const { redis, clientIp, secureHeaders } = require('./_admin-security');
+const { redis, clientIp, secureHeaders } = require('../lib/admin-security');
 
 function detectSystem(ua) {
   if (/Windows NT 10\.0/i.test(ua)) return 'Windows 10/11';
