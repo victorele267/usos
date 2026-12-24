@@ -1,7 +1,7 @@
 const { redis, clientIp, secureHeaders } = require('../lib/admin-security');
 
 function detectSystem(ua) {
-  if (/Windows NT 10\.0/i.test(ua)) return 'Windows 10/11';
+  if (/Windows NT 10\\.0/i.test(ua)) return 'Windows 10/11';
   if (/Windows/i.test(ua)) return 'Windows';
   if (/Android/i.test(ua)) return 'Android';
   if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
@@ -18,19 +18,20 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método não permitido.' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const page = typeof body.page === 'string' && /^\/[a-zA-Z0-9/_-]{0,180}$/.test(body.page) ? body.page : '/';
+    const page = typeof body.page === 'string' && /^\\/[a-zA-Z0-9/_-]{0,180}$/.test(body.page) ? body.page : '/';
     if (page.startsWith('/admin')) return res.status(204).end();
     const ua = String(req.headers['user-agent'] || '').slice(0, 500);
+    const ip = String(clientIp(req)).slice(0, 64);
     const visit = {
-      id: require('node:crypto').randomUUID(),
+      ip,
       timestamp: new Date().toISOString(),
-      ip: String(clientIp(req)).slice(0, 64),
       system: detectSystem(ua),
       userAgent: ua,
       page,
       referrer: typeof body.referrer === 'string' ? body.referrer.slice(0, 300) : ''
     };
-    await redis([['LPUSH', 'vortex:visits', JSON.stringify(visit)], ['LTRIM', 'vortex:visits', '0', '4999']]);
+    const script = "local ip=ARGV[1]; local value=ARGV[2]; local score=tonumber(ARGV[3]); local count=redis.call('HINCRBY',KEYS[1],ip,1); redis.call('HSET',KEYS[2],ip,value); redis.call('ZADD',KEYS[3],score,ip); local n=redis.call('ZCARD',KEYS[3]); if n>5000 then local old=redis.call('ZRANGE',KEYS[3],0,n-5001); for _,v in ipairs(old) do redis.call('HDEL',KEYS[1],v); redis.call('HDEL',KEYS[2],v); redis.call('ZREM',KEYS[3],v); end end; return count";
+    await redis([['EVAL', script, '3', 'vortex:visits:counts', 'vortex:visits:latest', 'vortex:visits:index', ip, JSON.stringify(visit), String(Date.now())]]);
     return res.status(204).end();
   } catch (error) {
     console.error('Falha ao registrar visita:', error.message);
