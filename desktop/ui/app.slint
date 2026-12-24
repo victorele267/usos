@@ -1,0 +1,82 @@
+import { Button, LineEdit } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    callback open-files();
+    callback toggle-play();
+    callback next-track();
+    callback previous-track();
+    in-out property <string> now-playing: "Nenhuma música reproduzindo";
+    in-out property <bool> playing: false;
+    in-out property <[string]> queue-items: [];
+
+    title: "VortexMusic";
+    preferred-width: 1120px;
+    preferred-height: 760px;
+    min-width: 820px;
+    min-height: 560px;
+    background: #090d0a;
+
+    VerticalLayout {
+        spacing: 0px;
+        Rectangle {
+            height: 68px;
+            background: #101711;
+            HorizontalLayout {
+                padding-left: 24px; padding-right: 24px; spacing: 18px; alignment: center;
+                Text { text: "Vortex"; color: #a4f477; font-size: 25px; font-weight: 700; }
+                Text { text: "MUSIC"; color: #f0f5ef; font-size: 16px; font-weight: 700; }
+                Rectangle { width: 20px; background: transparent; }
+                LineEdit { placeholder-text: "Busca online será integrada depois"; width: 380px; enabled: false; }
+                Rectangle { background: transparent; }
+                Button { text: "＋ Adicionar músicas"; clicked => { root.open-files(); } }
+            }
+        }
+        HorizontalLayout {
+            spacing: 0px;
+            Rectangle {
+                width: 250px; background: #0d130e;
+                VerticalLayout {
+                    padding: 20px; spacing: 12px;
+                    Text { text: "BIBLIOTECA"; color: #829184; font-size: 11px; font-weight: 700; }
+                    Text { text: "Início"; color: #a4f477; font-size: 15px; }
+                    Text { text: "Sua biblioteca"; color: #e1e9e0; font-size: 15px; }
+                    Rectangle { height: 1px; background: #263329; }
+                    Text { text: "FILA DE REPRODUÇÃO"; color: #829184; font-size: 10px; font-weight: 700; }
+                    for item in root.queue-items: Text {
+                        text: item; color: #c0cbc1; font-size: 12px; overflow: elide;
+                    }
+                }
+            }
+            Rectangle {
+                background: #090d0a;
+                VerticalLayout {
+                    padding: 32px; spacing: 18px;
+                    Text { text: "Sua música. Seu espaço."; color: #f2f7f1; font-size: 30px; font-weight: 700; }
+                    Text { text: "Player desktop nativo"; color: #a4f477; font-size: 16px; }
+                    Text {
+                        text: "Adicione arquivos de áudio do computador. A reprodução e a decodificação acontecem localmente, sem navegador embutido ou WebView.";
+                        color: #aab5ab; font-size: 14px; wrap: word-wrap;
+                    }
+                    Rectangle { height: 1px; background: #263329; }
+                    Text { text: "Formatos"; color: #f2f7f1; font-size: 18px; font-weight: 700; }
+                    Text { text: "MP3, FLAC, WAV, OGG, Opus, M4A e AAC, conforme suporte do decodificador."; color: #c0cbc1; font-size: 14px; wrap: word-wrap; }
+                }
+            }
+        }
+        Rectangle {
+            height: 92px; background: #111812;
+            HorizontalLayout {
+                padding-left: 24px; padding-right: 24px; spacing: 16px; alignment: center;
+                VerticalLayout {
+                    spacing: 4px;
+                    Text { text: root.now-playing; color: #e9f0e8; font-size: 13px; overflow: elide; }
+                    Text { text: root.playing ? "REPRODUZINDO" : "PAUSADO"; color: #a4f477; font-size: 10px; }
+                }
+                Rectangle { background: transparent; }
+                Button { text: "⏮"; clicked => { root.previous-track(); } }
+                Button { text: root.playing ? "Ⅱ" : "▶"; clicked => { root.toggle-play(); } }
+                Button { text: "⏭"; clicked => { root.next-track(); } }
+            }
+        }
+    }
+}
