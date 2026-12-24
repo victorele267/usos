@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
       referrer: typeof body.referrer === 'string' ? body.referrer.slice(0, 300) : ''
     };
     const script = "local ip=ARGV[1]; local value=ARGV[2]; local score=tonumber(ARGV[3]); local count=redis.call('HINCRBY',KEYS[1],ip,1); redis.call('HSET',KEYS[2],ip,value); redis.call('ZADD',KEYS[3],score,ip); local n=redis.call('ZCARD',KEYS[3]); if n>5000 then local old=redis.call('ZRANGE',KEYS[3],0,n-5001); for _,v in ipairs(old) do redis.call('HDEL',KEYS[1],v); redis.call('HDEL',KEYS[2],v); redis.call('ZREM',KEYS[3],v); end end; return count";
-    await redis([['EVAL', script, '3', 'vortex:visits:counts', 'vortex:visits:latest', 'vortex:visits:index', ip, JSON.stringify(visit), String(Date.now())]]);
+    await redis([['EVAL', script, '3', 'vortex:visits:counts', 'vortex:visits:latest', 'vortex:visits:index', ip, JSON.stringify(visit), visit.timestamp.replace(/\\D/g, '').slice(0, 14)]]);
     return res.status(204).end();
   } catch (error) {
     console.error('Falha ao registrar visita:', error.message);
