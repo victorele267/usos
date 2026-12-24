@@ -28,15 +28,9 @@ module.exports = async function handler(req, res) {
           end
           if replace then
             redis.call('HSET', KEYS[2], ip, raw)
-            local score = tonumber(string.match(stamp, '^(%d%d%d%d)%-(%d%d)%-(%d%d)'))
-            local y, mo, d = string.match(stamp, '^(%d%d%d%d)%-(%d%d)%-(%d%d)')
-            local hh, mm, ss = string.match(stamp, 'T(%d%d):(%d%d):(%d%d)')
-            if y then
-              local t = os.time({year=tonumber(y), month=tonumber(mo), day=tonumber(d), hour=tonumber(hh) or 0, min=tonumber(mm) or 0, sec=tonumber(ss) or 0})
-              redis.call('ZADD', KEYS[3], t * 1000, ip)
-            else
-              redis.call('ZADD', KEYS[3], 0, ip)
-            end
+            local digits = string.gsub(stamp, '[^0-9]', '')
+            local score = tonumber(string.sub(digits, 1, 14)) or 0
+            redis.call('ZADD', KEYS[3], score, ip)
           end
           unique[ip] = true
           migrated = migrated + 1
